@@ -590,6 +590,16 @@ h1 {
   color: var(--muted);
   margin-top: 11px;
 }
+.metric-bound {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--purple);
+  margin-bottom: 4px;
+}
+.result-bottom-note a {
+  color: var(--purple);
+  text-underline-offset: 3px;
+}
 .ring {
   width: 139px;
   flex: none;

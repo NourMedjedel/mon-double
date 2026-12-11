@@ -1,4 +1,4 @@
-import type { Answers, Portrait, Questionnaire } from "./types";
+import type { Answers, Dataset, Portrait, Questionnaire } from "./types";
 import { payload } from "./flow";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -17,6 +17,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 export const loadQuestionnaire = () =>
   request<Questionnaire>("/v1/questionnaire");
+export const loadDataset = () => request<Dataset>("/v1/dataset");
 export const getPortrait = (answers: Answers, version: string) =>
   request<Portrait>("/v1/portrait", {
     method: "POST",

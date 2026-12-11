@@ -186,7 +186,9 @@ uv run --project backend --locked python -m mon_double.real_statistics \
 
 Without the verification flags, the same command builds or reuses the compact
 cube without scanning the raw national file. Verification reports stay in ignored
-`data/reports/`. The command never changes the API's synthetic-only mode.
+`data/reports/`. The command never changes the API's default synthetic mode.
+The [local real-data review](METHODOLOGY.md#local-real-data-card-review) documents
+the opt-in preview and its release checks.
 
 ## Feasibility boundary
 
@@ -197,11 +199,12 @@ verified metrics, without personality or causal claims. Public cards require
 separate implementation and disclosure-policy checks; the candidate cube must
 not be copied into a public frontend.
 
-Before a real-data card is enabled, review the complete allowed query family,
+Before a public real-data card is enabled, review the complete allowed query family,
 suppression/differencing behavior and the display of supported rates below 0.05%:
 rounding those to `0.0%` would misleadingly suggest zero. Statistical support
-thresholds are not a disclosure guarantee. Regional cards and sharing are outside
-this offline national-cube change.
+thresholds are not a disclosure guarantee. The local card now uses explicit bounds
+for positive rates below 0.1%; public disclosure review remains pending. Regional
+cards and sharing are outside this first national-card preview.
 
 INSEE's [general reuse terms](https://www.insee.fr/fr/information/2008466) identify
 Licence Ouverte 2.0 unless stated otherwise, with source/date attribution and

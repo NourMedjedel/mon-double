@@ -47,9 +47,10 @@ class Profile(BaseModel):
 
 
 class Metric(BaseModel):
-    value: float = Field(ge=0, le=100)
+    value: float = Field(gt=0, lt=100)
     unit: Literal["percent"] = "percent"
-    rounding: Literal["one_decimal_half_up"] = "one_decimal_half_up"
+    rounding: Literal["one_decimal_half_up", "threshold_bound"] = "one_decimal_half_up"
+    operator: Literal["eq", "lt", "gt"] = "eq"
 
 
 class Criterion(BaseModel):
@@ -72,8 +73,13 @@ class PortraitCard(BaseModel):
 
 class PortraitResponse(BaseModel):
     release_id: str
-    methodology_version: Literal["synthetic-guards-v1"] = "synthetic-guards-v1"
-    data_kind: Literal["synthetic"] = "synthetic"
+    methodology_version: Literal["synthetic-guards-v1", "rp2023-local-guards-v1"] = (
+        "synthetic-guards-v1"
+    )
+    data_kind: Literal["synthetic", "insee"] = "synthetic"
+    reference_year: Literal[2023] | None = None
+    source_url: Literal["https://www.insee.fr/fr/statistiques/9004831"] | None = None
+    attribution: str | None = None
     scope: str
     cards: list[PortraitCard] = Field(min_length=1, max_length=1)
     warnings: list[str]

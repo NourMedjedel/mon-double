@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
-import { getPortrait, loadQuestionnaire } from "./api";
+import { getPortrait, loadDataset, loadQuestionnaire } from "./api";
 import { choose, emptyAnswers, exampleAnswers, visibleQuestions } from "./flow";
-import type { Answers, Portrait, Questionnaire } from "./types";
+import type { Answers, Dataset, Portrait, Questionnaire } from "./types";
+import { metricPresentation } from "./presentation";
 import DoubleIllustration from "./components/DoubleIllustration.vue";
 
 const questionnaire = ref<Questionnaire | null>(null);
+const dataset = ref<Dataset | null>(null);
 const answers = ref<Answers>(emptyAnswers());
 const step = ref(0);
 const result = ref<Portrait | null>(null);
@@ -26,13 +28,14 @@ const canContinue = computed(
     current.value &&
     (!current.value.required || answers.value[current.value.id] !== null),
 );
-const percent = computed(() =>
-  card.value?.metric
-    ? new Intl.NumberFormat("fr-FR", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }).format(card.value.metric.value)
-    : "",
+const metric = computed(() =>
+  card.value?.metric ? metricPresentation(card.value.metric) : null,
+);
+const isReal = computed(
+  () => (result.value?.data_kind ?? dataset.value?.data_kind) === "insee",
+);
+const referenceYear = computed(
+  () => result.value?.reference_year ?? dataset.value?.reference_year,
 );
 const circumference = 2 * Math.PI * 58;
 const ringOffset = computed(
@@ -46,7 +49,12 @@ async function focusHeading() {
 async function initialize() {
   error.value = "";
   try {
-    questionnaire.value = await loadQuestionnaire();
+    const [questions, metadata] = await Promise.all([
+      loadQuestionnaire(),
+      loadDataset(),
+    ]);
+    questionnaire.value = questions;
+    dataset.value = metadata;
   } catch {
     error.value =
       "Le questionnaire ne répond pas pour le moment. Réessayez dans un instant.";
@@ -126,8 +134,13 @@ onMounted(initialize);
         >mon double<span class="brand-period">.</span></a
       >
       <div class="header-actions">
-        <span class="demo-tag">Démo synthétique</span
-        ><button
+        <span class="demo-tag">{{
+          !dataset && !result
+            ? "Chargement…"
+            : isReal
+              ? `INSEE · ${referenceYear}`
+              : "Démo synthétique"
+        }}</span><button
           class="text-button how-button"
           @click="methodDialog?.showModal()"
         >
@@ -311,7 +324,11 @@ onMounted(initialize);
         v-else-if="card"
         class="result-card"
         :aria-busy="busy"
-        aria-label="Votre portrait synthétique"
+        :aria-label="
+          isReal
+            ? 'Votre portrait statistique INSEE'
+            : 'Votre portrait synthétique'
+        "
       >
         <div class="result-topline">
           <span class="result-tag">Votre portrait</span
@@ -320,26 +337,32 @@ onMounted(initialize);
           </button>
         </div>
         <div class="fiction-notice">
-          Données fictives · aucune estimation de la population française
+          {{
+            isReal
+              ? `Aperçu local · RP${referenceYear} · France hors Mayotte`
+              : "Données fictives · aucune estimation de la population française"
+          }}
         </div>
         <h2 ref="heading" tabindex="-1">{{ card.headline }}</h2>
         <template v-if="card.status === 'ready' && card.metric">
           <div class="metric-row">
             <div>
-              <div class="percentage">{{ percent }}<span>%</span></div>
+              <p v-if="metric?.bound" class="metric-bound" aria-hidden="true">
+                {{ metric.bound }}
+              </p>
+              <div class="percentage" role="img" :aria-label="metric?.spoken">
+                {{ metric?.number }}<span>%</span>
+              </div>
               <p class="metric-caption">
                 des {{ card.denominator_label.toLocaleLowerCase("fr-FR") }}
                 partagent ces critères.
               </p>
             </div>
             <div class="ring">
-              <svg
-                viewBox="0 0 140 140"
-                role="img"
-                :aria-label="`${percent} pour cent`"
-              >
+              <svg viewBox="0 0 140 140" role="img" aria-hidden="true">
                 <circle cx="70" cy="70" r="58" class="ring-track" />
                 <circle
+                  v-if="card.metric.operator === 'eq'"
                   cx="70"
                   cy="70"
                   r="58"
@@ -355,8 +378,11 @@ onMounted(initialize);
         <div v-else class="suppressed-message">
           <span class="no-number" aria-hidden="true">?</span>
           <p>
-            Pas assez de soutien dans cet échantillon fictif pour afficher un
-            pourcentage. Cela ne dit rien de votre rareté réelle.
+            {{
+              isReal
+                ? "Pas assez de données pour afficher un pourcentage fiable. Cela ne signifie pas que ce profil n’existe pas."
+                : "Pas assez de soutien dans cet échantillon fictif pour afficher un pourcentage. Cela ne dit rien de votre rareté réelle."
+            }}
           </p>
         </div>
         <div class="criteria-heading">
@@ -393,16 +419,27 @@ onMounted(initialize);
               {{ card.denominator_label }}.
             </p>
             <p>
-              Le pourcentage est arrondi à une décimale. Un résultat
-              insuffisamment soutenu reste masqué. Aucun critère n’est retiré
-              automatiquement.
+              {{
+                metric?.bound
+                  ? "Le taux est présenté comme une borne."
+                  : "Le pourcentage est arrondi à une décimale."
+              }}
+              Un résultat insuffisamment soutenu reste masqué. Aucun critère
+              n’est retiré automatiquement.
             </p>
+            <p v-if="isReal">{{ card.caveat }}</p>
             <p class="technical-proof">
               Jeu : {{ result.release_id }}<br />Preuve : {{ card.evidence_id }}
             </p>
           </div>
         </details>
-        <p class="result-bottom-note">
+        <p v-if="isReal" class="result-bottom-note">
+          <a :href="result.source_url" target="_blank" rel="noopener noreferrer"
+            >Source : Insee, RP{{ referenceYear }}</a
+          ><br />
+          Une estimation statistique, aucun « double » identifié.
+        </p>
+        <p v-else class="result-bottom-note">
           Un calcul réel, sur un échantillon inventé.<br />Les portraits INSEE
           ne sont pas encore activés.
         </p>
@@ -448,8 +485,22 @@ onMounted(initialize);
         Mon Double compare des caractéristiques regroupées, sans chercher de
         personne identifiable.
       </p>
-      <h3>Cette démo est fictive.</h3>
-      <p>
+      <h3>
+        {{
+          isReal
+            ? `Des données INSEE de ${referenceYear}.`
+            : "Cette démo est fictive."
+        }}
+      </h3>
+      <p v-if="isReal">
+        Vos réponses sont comparées au recensement de {{ referenceYear }}, pas à
+        la population actuelle. Le calcul conserve les poids statistiques et
+        utilise uniquement un petit agrégat local. Les profils insuffisamment
+        soutenus restent masqués. Les taux sous 0,1 % sont affichés « moins de
+        0,1 % ». Les situations contradictoires dans les données sont exclues
+        des comparaisons.
+      </p>
+      <p v-else>
         Les pourcentages viennent d’un jeu d’essai synthétique. Ils servent à
         montrer le fonctionnement du calcul et ne décrivent pas la France.
       </p>
