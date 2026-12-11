@@ -1,0 +1,217 @@
+{
+  "data_kind": "synthetic",
+  "contract_version": "demo-v1",
+  "cells": [
+    {
+      "age_band": "18_24",
+      "cohabitation": "alone",
+      "activity": "employed_salaried",
+      "education": "vocational",
+      "housing": "tenant",
+      "commute": "public_transit",
+      "raw_n": 840,
+      "sum_w": 875.0,
+      "sum_w2": 1216.25
+    },
+    {
+      "age_band": "18_24",
+      "cohabitation": "child_in_family",
+      "activity": "student",
+      "education": "secondary",
+      "housing": "owner",
+      "commute": null,
+      "raw_n": 600,
+      "sum_w": 625.0,
+      "sum_w2": 868.75
+    },
+    {
+      "age_band": "18_24",
+      "cohabitation": "other_household",
+      "activity": "student",
+      "education": "higher",
+      "housing": "tenant",
+      "commute": null,
+      "raw_n": 720,
+      "sum_w": 750.0,
+      "sum_w2": 1042.5
+    },
+    {
+      "age_band": "25_29",
+      "cohabitation": "alone",
+      "activity": "employed_salaried",
+      "education": "higher",
+      "housing": "tenant",
+      "commute": "public_transit",
+      "raw_n": 1080,
+      "sum_w": 1125.0,
+      "sum_w2": 1563.75
+    },
+    {
+      "age_band": "25_29",
+      "cohabitation": "couple_without_children",
+      "activity": "employed_salaried",
+      "education": "higher",
+      "housing": "tenant",
+      "commute": "bicycle",
+      "raw_n": 960,
+      "sum_w": 1000.0,
+      "sum_w2": 1390.0
+    },
+    {
+      "age_band": "25_29",
+      "cohabitation": "other_household",
+      "activity": "unemployed",
+      "education": "secondary",
+      "housing": "tenant",
+      "commute": null,
+      "raw_n": 1200,
+      "sum_w": 1250.0,
+      "sum_w2": 1737.5
+    },
+    {
+      "age_band": "30_39",
+      "cohabitation": "alone",
+      "activity": "employed_salaried",
+      "education": "higher",
+      "housing": "tenant",
+      "commute": "public_transit",
+      "raw_n": 1320,
+      "sum_w": 1375.0,
+      "sum_w2": 1911.25
+    },
+    {
+      "age_band": "30_39",
+      "cohabitation": "couple_with_children",
+      "activity": "employed_salaried",
+      "education": "secondary",
+      "housing": "owner",
+      "commute": "car",
+      "raw_n": 1560,
+      "sum_w": 1625.0,
+      "sum_w2": 2258.75
+    },
+    {
+      "age_band": "30_39",
+      "cohabitation": "couple_without_children",
+      "activity": "employed_own_account",
+      "education": "higher",
+      "housing": "owner",
+      "commute": "no_transport",
+      "raw_n": 1440,
+      "sum_w": 1500.0,
+      "sum_w2": 2085.0
+    },
+    {
+      "age_band": "30_39",
+      "cohabitation": "single_parent",
+      "activity": "employed_salaried",
+      "education": "higher",
+      "housing": "tenant",
+      "commute": "public_transit",
+      "raw_n": 1680,
+      "sum_w": 1750.0,
+      "sum_w2": 2432.5
+    },
+    {
+      "age_band": "40_49",
+      "cohabitation": "alone",
+      "activity": "employed_salaried",
+      "education": "vocational",
+      "housing": "tenant",
+      "commute": "motorcycle",
+      "raw_n": 1920,
+      "sum_w": 2000.0,
+      "sum_w2": 2780.0
+    },
+    {
+      "age_band": "40_49",
+      "cohabitation": "couple_with_children",
+      "activity": "employed_own_account",
+      "education": "secondary",
+      "housing": "owner",
+      "commute": "car",
+      "raw_n": 1800,
+      "sum_w": 1875.0,
+      "sum_w2": 2606.25
+    },
+    {
+      "age_band": "40_49",
+      "cohabitation": "single_parent",
+      "activity": "other_inactive",
+      "education": "lower_secondary",
+      "housing": "rent_free",
+      "commute": null,
+      "raw_n": 2040,
+      "sum_w": 2125.0,
+      "sum_w2": 2953.75
+    },
+    {
+      "age_band": "50_64",
+      "cohabitation": "alone",
+      "activity": "unemployed",
+      "education": "no_qualification",
+      "housing": "tenant",
+      "commute": null,
+      "raw_n": 2280,
+      "sum_w": 2375.0,
+      "sum_w2": 3301.25
+    },
+    {
+      "age_band": "50_64",
+      "cohabitation": "couple_with_children",
+      "activity": "employed_other",
+      "education": "vocational",
+      "housing": "owner",
+      "commute": "walking",
+      "raw_n": 2400,
+      "sum_w": 2500.0,
+      "sum_w2": 3475.0
+    },
+    {
+      "age_band": "50_64",
+      "cohabitation": "couple_without_children",
+      "activity": "employed_salaried",
+      "education": "higher",
+      "housing": "owner",
+      "commute": "public_transit",
+      "raw_n": 2160,
+      "sum_w": 2250.0,
+      "sum_w2": 3127.5
+    },
+    {
+      "age_band": "65_plus",
+      "cohabitation": "alone",
+      "activity": "retired",
+      "education": "vocational",
+      "housing": "owner",
+      "commute": null,
+      "raw_n": 2520,
+      "sum_w": 2625.0,
+      "sum_w2": 3648.75
+    },
+    {
+      "age_band": "65_plus",
+      "cohabitation": "couple_without_children",
+      "activity": "retired",
+      "education": "higher",
+      "housing": "owner",
+      "commute": null,
+      "raw_n": 2640,
+      "sum_w": 2750.0,
+      "sum_w2": 3822.5
+    },
+    {
+      "age_band": "65_plus",
+      "cohabitation": "other_household",
+      "activity": "retired",
+      "education": "lower_secondary",
+      "housing": "rent_free",
+      "commute": null,
+      "raw_n": 2760,
+      "sum_w": 2875.0,
+      "sum_w2": 3996.25
+    }
+  ],
+  "release_id": "synthetic-456da366a221",
+  "checksum": "456da366a221eafc4d7a23bc8f1d052f5af56e5d7d7a6189b5a75976d242bc6b"
+}

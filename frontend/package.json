@@ -1,0 +1,30 @@
+{
+  "name": "mon-double-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.6.2",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit",
+    "format:check": "prettier --check src vite.config.ts tsconfig.json index.html package.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.1",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "vitest": "4.1.12",
+    "vue-tsc": "3.4.1"
+  }
+}

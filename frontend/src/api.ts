@@ -1,0 +1,25 @@
+import type { Answers, Portrait, Questionnaire } from "./types";
+import { payload } from "./flow";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    signal: AbortSignal.timeout(10000),
+    cache: "no-store",
+  });
+  if (!response.ok)
+    throw new Error(
+      response.status === 422
+        ? "Certaines réponses ne sont pas compatibles. Vérifiez vos choix."
+        : "Le calcul est momentanément indisponible. Réessayez dans un instant.",
+    );
+  return response.json() as Promise<T>;
+}
+export const loadQuestionnaire = () =>
+  request<Questionnaire>("/v1/questionnaire");
+export const getPortrait = (answers: Answers, version: string) =>
+  request<Portrait>("/v1/portrait", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload(answers, version)),
+  });

@@ -1,0 +1,67 @@
+{
+  "version": "demo-v1",
+  "language": "fr",
+  "scope": "Pour les adultes vivant en logement ordinaire en France, hors Mayotte.",
+  "questions": [
+    {
+      "id": "age_band", "title": "On commence par votre âge ?", "hint": "Une tranche suffit. Pas besoin de votre date de naissance.", "short_label": "Âge", "required": true,
+      "options": [
+        {"value": "18_24", "label": "18–24 ans"}, {"value": "25_29", "label": "25–29 ans"},
+        {"value": "30_39", "label": "30–39 ans"}, {"value": "40_49", "label": "40–49 ans"},
+        {"value": "50_64", "label": "50–64 ans"}, {"value": "65_plus", "label": "65 ans et plus"}
+      ]
+    },
+    {
+      "id": "cohabitation", "title": "Et à la maison ?", "hint": "Choisissez la situation qui décrit votre place dans le foyer.", "short_label": "Foyer", "required": false,
+      "options": [
+        {"value": "alone", "label": "Je vis seul·e"},
+        {"value": "couple_without_children", "label": "En couple, sans enfant au foyer"},
+        {"value": "couple_with_children", "label": "En couple, avec enfant(s)"},
+        {"value": "single_parent", "label": "Parent seul avec enfant(s)"},
+        {"value": "child_in_family", "label": "Je vis chez mes parents", "detail": "Comme enfant d’une famille, même à l’âge adulte."},
+        {"value": "other_household", "label": "Un autre foyer partagé", "detail": "Colocation ou autre ménage de plusieurs personnes."}
+      ]
+    },
+    {
+      "id": "activity", "title": "Votre activité du moment ?", "hint": "Si vous étudiez ou êtes à la retraite tout en travaillant, choisissez votre emploi.", "short_label": "Activité", "required": false,
+      "options": [
+        {"value": "employed_salaried", "label": "Salarié·e", "detail": "Y compris apprentissage et stage rémunéré."},
+        {"value": "employed_own_account", "label": "À mon compte", "detail": "Y compris certains dirigeants salariés."},
+        {"value": "employed_other", "label": "Aide familial·e non rémunéré·e"},
+        {"value": "unemployed", "label": "Au chômage"},
+        {"value": "student", "label": "Étudiant·e, sans emploi"},
+        {"value": "retired", "label": "Retraité·e, sans emploi"},
+        {"value": "other_inactive", "label": "Autre situation, sans emploi"}
+      ]
+    },
+    {
+      "id": "education", "title": "Votre diplôme le plus élevé ?", "hint": "On regarde le diplôme obtenu, pas les études en cours.", "short_label": "Diplôme", "required": false,
+      "options": [
+        {"value": "no_qualification", "label": "Aucun diplôme"},
+        {"value": "lower_secondary", "label": "Certificat d’études ou brevet"},
+        {"value": "vocational", "label": "CAP, BEP ou équivalent"},
+        {"value": "secondary", "label": "Bac ou équivalent"},
+        {"value": "higher", "label": "Études supérieures", "detail": "À partir de bac +2."}
+      ]
+    },
+    {
+      "id": "housing", "title": "Côté logement ?", "hint": "Il s’agit du statut du foyer, même si vous n’êtes pas personnellement propriétaire ou titulaire du bail.", "short_label": "Logement", "required": false,
+      "options": [
+        {"value": "owner", "label": "Le foyer est propriétaire"},
+        {"value": "tenant", "label": "Locataire ou sous-locataire"},
+        {"value": "rent_free", "label": "Logé·e gratuitement"}
+      ]
+    },
+    {
+      "id": "commute", "title": "Pour aller travailler ?", "hint": "Votre moyen de transport principal. À passer si vous n’occupez pas d’emploi.", "short_label": "Trajet", "required": false,
+      "options": [
+        {"value": "no_transport", "label": "Sans transport", "detail": "Ne signifie pas forcément télétravail."},
+        {"value": "walking", "label": "À pied ou assimilé", "detail": "Marche, rollers ou patinette."},
+        {"value": "bicycle", "label": "À vélo", "detail": "Électrique ou non."},
+        {"value": "motorcycle", "label": "Deux-roues motorisé"},
+        {"value": "car", "label": "Voiture ou fourgonnette"},
+        {"value": "public_transit", "label": "Transports en commun"}
+      ]
+    }
+  ]
+}

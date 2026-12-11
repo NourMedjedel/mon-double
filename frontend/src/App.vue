@@ -1,0 +1,474 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref } from "vue";
+import { getPortrait, loadQuestionnaire } from "./api";
+import { choose, emptyAnswers, exampleAnswers, visibleQuestions } from "./flow";
+import type { Answers, Portrait, Questionnaire } from "./types";
+import DoubleIllustration from "./components/DoubleIllustration.vue";
+
+const questionnaire = ref<Questionnaire | null>(null);
+const answers = ref<Answers>(emptyAnswers());
+const step = ref(0);
+const result = ref<Portrait | null>(null);
+const busy = ref(false);
+const error = ref("");
+const methodDialog = ref<HTMLDialogElement | null>(null);
+const heading = ref<HTMLElement | null>(null);
+const questions = computed(() =>
+  questionnaire.value
+    ? visibleQuestions(questionnaire.value.questions, answers.value)
+    : [],
+);
+const current = computed(() => questions.value[step.value]);
+const card = computed(() => result.value?.cards[0]);
+const lastStep = computed(() => step.value === questions.value.length - 1);
+const canContinue = computed(
+  () =>
+    current.value &&
+    (!current.value.required || answers.value[current.value.id] !== null),
+);
+const percent = computed(() =>
+  card.value?.metric
+    ? new Intl.NumberFormat("fr-FR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }).format(card.value.metric.value)
+    : "",
+);
+const circumference = 2 * Math.PI * 58;
+const ringOffset = computed(
+  () => circumference * (1 - (card.value?.metric?.value ?? 0) / 100),
+);
+
+async function focusHeading() {
+  await nextTick();
+  heading.value?.focus();
+}
+async function initialize() {
+  error.value = "";
+  try {
+    questionnaire.value = await loadQuestionnaire();
+  } catch {
+    error.value =
+      "Le questionnaire ne répond pas pour le moment. Réessayez dans un instant.";
+  }
+}
+function select(value: string) {
+  if (current.value)
+    answers.value = choose(answers.value, current.value.id, value);
+}
+async function submit() {
+  if (!questionnaire.value || !answers.value.age_band) return;
+  busy.value = true;
+  error.value = "";
+  try {
+    result.value = await getPortrait(
+      answers.value,
+      questionnaire.value.version,
+    );
+    await focusHeading();
+  } catch (failure) {
+    error.value =
+      failure instanceof Error
+        ? failure.message
+        : "Le calcul a échoué. Réessayez.";
+  } finally {
+    busy.value = false;
+  }
+}
+async function next() {
+  if (!canContinue.value || busy.value) return;
+  if (lastStep.value) await submit();
+  else {
+    step.value += 1;
+    error.value = "";
+    await focusHeading();
+  }
+}
+async function skip() {
+  if (!current.value || current.value.required) return;
+  answers.value = choose(answers.value, current.value.id, null);
+  await next();
+}
+async function back() {
+  step.value = Math.max(0, step.value - 1);
+  error.value = "";
+  await focusHeading();
+}
+async function edit() {
+  result.value = null;
+  step.value = 0;
+  await focusHeading();
+}
+async function restart() {
+  answers.value = emptyAnswers();
+  result.value = null;
+  step.value = 0;
+  error.value = "";
+  await focusHeading();
+}
+async function example() {
+  if (busy.value) return;
+  answers.value = exampleAnswers();
+  await submit();
+}
+async function ageOnly() {
+  answers.value = { ...emptyAnswers(), age_band: answers.value.age_band };
+  await submit();
+}
+onMounted(initialize);
+</script>
+
+<template>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="wordmark" href="/" aria-label="Mon Double, accueil"
+        ><span class="brand-symbol" aria-hidden="true">m<span>m</span></span
+        >mon double<span class="brand-period">.</span></a
+      >
+      <div class="header-actions">
+        <span class="demo-tag">Démo synthétique</span
+        ><button
+          class="text-button how-button"
+          @click="methodDialog?.showModal()"
+        >
+          Comment ça marche ?
+        </button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <section class="intro" aria-labelledby="intro-title">
+        <p class="eyebrow">
+          <span class="tiny-spark" aria-hidden="true">✳</span> Un petit portrait
+          statistique
+        </p>
+        <h1 id="intro-title">
+          Unique.<br />Mais à quel
+          <span class="purple-word">point<span class="word-dot">?</span></span>
+        </h1>
+        <p class="intro-copy">
+          Des points communs, des petites différences.<br />Et si on regardait
+          où vous vous situez ?
+        </p>
+        <DoubleIllustration />
+        <div class="intro-bottom">
+          <span class="mini-stack" aria-hidden="true"
+            ><i></i><i></i><i></i
+          ></span>
+          <p>
+            Quelques questions.<br /><strong>Un portrait à explorer.</strong>
+          </p>
+        </div>
+        <p class="scope-note">
+          Adultes en logement ordinaire, en France hors Mayotte.
+          <button @click="methodDialog?.showModal()">
+            Mon cas est différent
+          </button>
+        </p>
+      </section>
+
+      <section
+        v-if="!result"
+        class="question-card"
+        :aria-busy="busy"
+        aria-label="Créer mon portrait"
+      >
+        <template v-if="questionnaire && current">
+          <div class="progress-header">
+            <span>Votre portrait se dessine</span
+            ><span class="step-count" aria-live="polite"
+              >{{ step + 1 }} <span>/ {{ questions.length }}</span></span
+            >
+          </div>
+          <div
+            class="step-track"
+            role="progressbar"
+            :aria-valuenow="step + 1"
+            :aria-valuemax="questions.length"
+            aria-valuemin="0"
+            aria-label="Progression du questionnaire"
+          >
+            <span
+              v-for="(_, index) in questions"
+              :key="index"
+              :class="{ filled: index <= step }"
+            ></span>
+          </div>
+          <form @submit.prevent="next">
+            <div :key="current.id" class="question-content">
+              <span class="question-category">{{ current.short_label }}</span>
+              <h2 id="question-title" ref="heading" tabindex="-1">
+                {{ current.title }}
+              </h2>
+              <p id="question-hint" class="question-hint">{{ current.hint }}</p>
+              <fieldset
+                class="option-grid"
+                :class="{
+                  'age-options': current.id === 'age_band',
+                  'housing-options': current.id === 'housing',
+                }"
+                aria-labelledby="question-title"
+                aria-describedby="question-hint"
+              >
+                <label
+                  v-for="option in current.options"
+                  :key="option.value"
+                  class="option"
+                  :class="{ selected: answers[current.id] === option.value }"
+                >
+                  <input
+                    type="radio"
+                    :name="current.id"
+                    :value="option.value"
+                    :checked="answers[current.id] === option.value"
+                    :required="current.required"
+                    :disabled="busy"
+                    @change="select(option.value)"
+                  />
+                  <span class="option-copy"
+                    ><span class="option-label">{{ option.label }}</span
+                    ><span v-if="option.detail" class="option-detail">{{
+                      option.detail
+                    }}</span></span
+                  >
+                  <span class="choice-indicator" aria-hidden="true"
+                    ><svg
+                      v-if="answers[current.id] === option.value"
+                      viewBox="0 0 16 16"
+                    >
+                      <path d="m4 8 3 3 5-6" /></svg
+                  ></span>
+                </label>
+              </fieldset>
+            </div>
+            <p v-if="error" class="error-message" role="alert">{{ error }}</p>
+            <div class="question-actions">
+              <button
+                v-if="step > 0"
+                type="button"
+                class="text-button back-button"
+                :disabled="busy"
+                @click="back"
+              >
+                Retour</button
+              ><button
+                type="submit"
+                class="primary-button"
+                :disabled="!canContinue || busy"
+              >
+                <span
+                  v-if="busy"
+                  class="button-spinner"
+                  aria-hidden="true"
+                ></span
+                >{{
+                  busy
+                    ? "Calcul en cours…"
+                    : lastStep
+                      ? "Créer mon portrait"
+                      : "Continuer"
+                }}
+              </button>
+            </div>
+            <div class="under-actions">
+              <button
+                v-if="!current.required"
+                type="button"
+                class="text-button skip-button"
+                :disabled="busy"
+                @click="skip"
+              >
+                Passer cette question</button
+              ><button
+                v-else
+                type="button"
+                class="text-button example-button"
+                :disabled="busy"
+                @click="example"
+              >
+                Ou voir un profil d’exemple
+              </button>
+            </div>
+          </form>
+          <p class="card-footnote">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="4" y="9" width="12" height="8" rx="2" />
+              <path d="M6 9V6a4 4 0 0 1 8 0v3" /></svg
+            >Pas de compte. Vos réponses ne sont pas enregistrées.
+          </p>
+        </template>
+        <div v-else class="loading-panel">
+          <span v-if="!error" class="loading-mark" aria-hidden="true"></span>
+          <h2>{{ error ? "Une petite pause technique." : "Un instant…" }}</h2>
+          <p>{{ error || "Le questionnaire se prépare." }}</p>
+          <button v-if="error" class="primary-button" @click="initialize">
+            Réessayer
+          </button>
+        </div>
+      </section>
+
+      <section
+        v-else-if="card"
+        class="result-card"
+        :aria-busy="busy"
+        aria-label="Votre portrait synthétique"
+      >
+        <div class="result-topline">
+          <span class="result-tag">Votre portrait</span
+          ><button class="text-button" :disabled="busy" @click="restart">
+            Recommencer
+          </button>
+        </div>
+        <div class="fiction-notice">
+          Données fictives · aucune estimation de la population française
+        </div>
+        <h2 ref="heading" tabindex="-1">{{ card.headline }}</h2>
+        <template v-if="card.status === 'ready' && card.metric">
+          <div class="metric-row">
+            <div>
+              <div class="percentage">{{ percent }}<span>%</span></div>
+              <p class="metric-caption">
+                des {{ card.denominator_label.toLocaleLowerCase("fr-FR") }}
+                partagent ces critères.
+              </p>
+            </div>
+            <div class="ring">
+              <svg
+                viewBox="0 0 140 140"
+                role="img"
+                :aria-label="`${percent} pour cent`"
+              >
+                <circle cx="70" cy="70" r="58" class="ring-track" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="58"
+                  class="ring-value"
+                  :stroke-dasharray="circumference"
+                  :stroke-dashoffset="ringOffset"
+                />
+                <path d="M58 62v6m24-6v6M57 81q13 13 26 0" class="ring-face" />
+              </svg>
+            </div>
+          </div>
+        </template>
+        <div v-else class="suppressed-message">
+          <span class="no-number" aria-hidden="true">?</span>
+          <p>
+            Pas assez de soutien dans cet échantillon fictif pour afficher un
+            pourcentage. Cela ne dit rien de votre rareté réelle.
+          </p>
+        </div>
+        <div class="criteria-heading">
+          <span
+            >Comparaison sur {{ card.criteria_used.length }}
+            {{ card.criteria_used.length > 1 ? "critères" : "critère" }}</span
+          ><button class="text-button" :disabled="busy" @click="edit">
+            Modifier
+          </button>
+        </div>
+        <div class="criteria-chips">
+          <span v-for="criterion in card.criteria_used" :key="criterion.id">{{
+            criterion.label
+          }}</span>
+        </div>
+        <p v-if="error" class="error-message" role="alert">{{ error }}</p>
+        <div v-if="card.status === 'suppressed'" class="broaden">
+          <p>Pour élargir, on peut retirer toutes les réponses sauf l’âge.</p>
+          <button class="primary-button" :disabled="busy" @click="ageOnly">
+            {{ busy ? "Calcul en cours…" : "Comparer sur l’âge uniquement" }}
+          </button>
+        </div>
+        <details class="evidence">
+          <summary>
+            Comprendre ce résultat<span aria-hidden="true">+</span>
+          </summary>
+          <div class="evidence-content">
+            <p>
+              On additionne les poids des profils correspondant à vos choix,
+              puis on divise par les poids de la population comparable.
+            </p>
+            <p>
+              <strong>Population comparée :</strong>
+              {{ card.denominator_label }}.
+            </p>
+            <p>
+              Le pourcentage est arrondi à une décimale. Un résultat
+              insuffisamment soutenu reste masqué. Aucun critère n’est retiré
+              automatiquement.
+            </p>
+            <p class="technical-proof">
+              Jeu : {{ result.release_id }}<br />Preuve : {{ card.evidence_id }}
+            </p>
+          </div>
+        </details>
+        <p class="result-bottom-note">
+          Un calcul réel, sur un échantillon inventé.<br />Les portraits INSEE
+          ne sont pas encore activés.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Un peu de recul sur ce qui nous ressemble.</p>
+      <div>
+        <button class="text-button" @click="methodDialog?.showModal()">
+          La méthode</button
+        ><a
+          href="https://github.com/NourMedjedel/mon-double"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Le code</a
+        >
+      </div>
+    </footer>
+
+    <dialog
+      ref="methodDialog"
+      class="method-dialog"
+      aria-labelledby="method-title"
+      @click="
+        (event) => {
+          if (event.target === methodDialog) methodDialog?.close();
+        }
+      "
+    >
+      <div class="dialog-header">
+        <span class="eyebrow">La méthode</span
+        ><button
+          class="close-button"
+          aria-label="Fermer"
+          @click="methodDialog?.close()"
+        >
+          ×
+        </button>
+      </div>
+      <h2 id="method-title">Des profils.<br />Pas des personnes.</h2>
+      <p>
+        Mon Double compare des caractéristiques regroupées, sans chercher de
+        personne identifiable.
+      </p>
+      <h3>Cette démo est fictive.</h3>
+      <p>
+        Les pourcentages viennent d’un jeu d’essai synthétique. Ils servent à
+        montrer le fonctionnement du calcul et ne décrivent pas la France.
+      </p>
+      <h3>Un périmètre précis.</h3>
+      <p>
+        Le projet vise les adultes en logement ordinaire, en France hors
+        Mayotte. Les mineurs, les personnes vivant en communauté et les autres
+        situations hors de ce cadre ne sont pas représentés par ce
+        questionnaire.
+      </p>
+      <h3>Vous gardez la main.</h3>
+      <p>
+        Seul l’âge est obligatoire. Une réponse passée n’est pas devinée. Les
+        autres réponses peuvent être modifiées, et restent en mémoire uniquement
+        tant que cette page est ouverte.
+      </p>
+      <button class="primary-button" @click="methodDialog?.close()">
+        C’est compris
+      </button>
+    </dialog>
+  </div>
+</template>
