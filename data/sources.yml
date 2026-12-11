@@ -29,5 +29,6 @@ sources:
       license: etalab-2.0
       terms_url: https://www.insee.fr/fr/information/2008466
       attribution: 'Source : Insee, Recensement de la population 2023, fichier individus localisés à la région, publié le 29 juin 2026'
-    status: downloaded_scope_consistency_review_required
+    eligibility_policy_version: adult-households-v0.2.0
+    status: source_profile_passed_publication_review_pending
     real_data_release_allowed: false

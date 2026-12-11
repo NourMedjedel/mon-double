@@ -96,6 +96,19 @@ def test_source_count_changes_require_review(tmp_path):
     assert report["gates"]["expected_columns"] is False
 
 
+def test_approved_cohabitation_exclusion_is_explicit_and_accounted_for(tmp_path):
+    source = tmp_path / "synthetic.parquet"
+    write_source(source, lambda records: records[0].__setitem__(FIELDS.index("MOCO"), "40"))
+    report = profile_source(source, CONTRACT)
+    assert report["data_quality_passed"] is True
+    assert report["scope"]["base_adult_household_n"] == 19
+    assert report["scope"]["adult_household_n"] == 18
+    assert report["scope"]["approved_cohabitation_exclusion_n"] == 1
+    assert report["scope"]["adult_household_moco40_n"] == 0
+    assert report["gates"]["exclusion_accounted_for"] is True
+    assert report["eligibility_policy_version"] == "adult-households-v0.2.0"
+
+
 def test_missing_source_columns_rejected(tmp_path):
     source = tmp_path / "synthetic.parquet"
     with duckdb.connect() as connection:
@@ -132,3 +145,26 @@ def test_private_report_is_written_atomically(tmp_path):
     write_private_report({"real_data_release_allowed": False}, output, contract)
     assert json.loads(output.read_text()) == {"real_data_release_allowed": False}
     assert not output.with_suffix(".json.tmp").exists()
+
+
+def test_unreviewed_scope_contract_is_rejected(tmp_path):
+    source = tmp_path / "synthetic.parquet"
+    write_source(source)
+    contract = tmp_path / "contract.yml"
+    snapshot = yaml.safe_load(CONTRACT.read_text())
+    snapshot["eligibility_policy"]["version"] = "unreviewed"
+    contract.write_text(yaml.safe_dump(snapshot))
+    with pytest.raises(ValueError, match="scope review"):
+        profile_source(source, contract)
+
+
+def test_private_reports_cannot_be_redirected_into_public_docs(tmp_path):
+    contract = tmp_path / "data/mappings/contract.yml"
+    contract.parent.mkdir(parents=True)
+    public = tmp_path / "docs"
+    public.mkdir()
+    private = tmp_path / "data/reports"
+    private.symlink_to(public, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlinks"):
+        write_private_report({"frequencies": {}}, private / "report.json", contract)
+    assert not (public / "report.json").exists()

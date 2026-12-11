@@ -11,7 +11,14 @@ from time import perf_counter
 
 import duckdb
 
-from mon_double.profiling import ADULT_HOUSEHOLD, sha256_file, source_view, write_private_report
+from mon_double.profiling import (
+    ADULT_HOUSEHOLD,
+    ELIGIBILITY_POLICY_VERSION,
+    private_destination,
+    sha256_file,
+    source_view,
+    write_private_report,
+)
 
 AGE_BAND = """CASE
     WHEN TRY_CAST(AGEREV AS INTEGER) < 25 THEN '18_24'
@@ -33,20 +40,24 @@ SCENARIOS = {
 
 
 def build_and_measure(
-    path: Path, contract: Path, profile: dict, artifact: Path, repetitions: int = 3
+    path: Path,
+    contract: Path,
+    profile: dict,
+    artifact: Path,
+    repetitions: int = 3,
+    hardware_label: str | None = None,
 ) -> dict:
     if not profile.get("data_quality_passed"):
         raise ValueError("Source quality gates must pass before benchmarking.")
+    if profile.get("eligibility_policy_version") != ELIGIBILITY_POLICY_VERSION:
+        raise ValueError("Eligibility policy changed; source profiling must be rerun.")
     if profile.get("input_sha256") != sha256_file(path):
         raise ValueError("Source checksum no longer matches the profile.")
     if profile.get("metadata_contract_sha256") != sha256_file(contract):
         raise ValueError("Metadata contract no longer matches the profile.")
     if not 1 <= repetitions <= 20:
         raise ValueError("Repetitions must be between 1 and 20.")
-    private_root = contract.resolve().parents[2] / "data/staging"
-    artifact = artifact.resolve()
-    if not artifact.is_relative_to(private_root.resolve()):
-        raise ValueError("Candidate aggregates must stay in the ignored data/staging directory.")
+    artifact = private_destination(artifact, contract, "staging")
     artifact.parent.mkdir(parents=True, exist_ok=True)
     temporary = artifact.with_suffix(".part.parquet")
     timings = {}
@@ -105,7 +116,10 @@ def build_and_measure(
                 "numerical_equivalence_passed": True,
             }
     return {
-        "report_version": "0.1.0",
+        "report_version": "0.2.0",
+        "eligibility_policy_version": ELIGIBILITY_POLICY_VERSION,
+        "benchmarking_code_sha256": sha256_file(Path(__file__)),
+        "profiling_code_sha256": profile["profiling_code_sha256"],
         "generated_at": datetime.now(UTC).isoformat(),
         "input_sha256": profile["input_sha256"],
         "metadata_contract_sha256": profile["metadata_contract_sha256"],
@@ -122,6 +136,7 @@ def build_and_measure(
             "threads": 2,
             "memory_limit": "1GB",
             "repetitions": repetitions,
+            "hardware_label": hardware_label,
         },
         "limitations": [
             "Local offline scans only; not HTTP latency or a concurrency/load test.",
@@ -139,9 +154,12 @@ def main() -> None:
     parser.add_argument("--profile", type=Path, required=True)
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--hardware-label", help="Verified host model and RAM for the report")
     args = parser.parse_args()
     profile = json.loads(args.profile.read_text())
-    report = build_and_measure(args.parquet, args.contract, profile, args.artifact)
+    report = build_and_measure(
+        args.parquet, args.contract, profile, args.artifact, hardware_label=args.hardware_label
+    )
     write_private_report(report, args.output, args.contract)
     print(
         json.dumps(

@@ -1,7 +1,8 @@
 # RP2023 source feasibility review
 
 Reviewed on 11 December 2026 against the official metadata and national Parquet.
-Real-data results remain disabled pending the scope consistency review below.
+The approved scope exclusion below resolves the source consistency gate.
+Public real-data results remain disabled pending disclosure-policy review.
 
 ## Verified evidence
 
@@ -30,8 +31,8 @@ It deliberately omits household identifiers and unrelated personal dimensions.
 | Purpose | Metadata evidence | Remaining check |
 | --- | --- | --- |
 | Age | Three-character source codes, all known to the metadata | Preserve the proposed coarse bands |
-| Adult household scope | CATPC 0 and CATL 1 are consistent | Resolve contradictory cohabitation below |
-| Cohabitation | All observed MOCO codes are known | Some MOCO 40 values conflict with the household scope |
+| Adult household scope | CATPC 0 and CATL 1, with the approved MOCO exclusion | Apply the same scope in every calculation |
+| Cohabitation | All observed MOCO codes are known | Do not reclassify excluded contradictions |
 | Activity | Employed adults have applicable known STAT values | Review final user-facing labels; STAT 121 includes some salaried company heads |
 | Education | All observed DIPL codes are known | Review coarse labels before questionnaire implementation |
 | Housing | Observed STOCD codes match the CSV | No observed code 00; PDF difference resolved for this file |
@@ -44,7 +45,7 @@ and [source methodology](https://www.insee.fr/fr/information/2383215) were consu
 The metadata CSV is a distinct source artifact; its hash does not identify the PDF
 or national Parquet.
 
-## Differences requiring review
+## CSV and PDF categories
 
 The PDF lists CATL 2, 3 and 4 and STOCD 00, while the current metadata CSV does
 not list those categories. The CSV lists CATL 1/Z and STOCD 10/21/22/23/30/ZZ.
@@ -57,13 +58,14 @@ multi-person household, not necessarily roommates. TRANS 1 means no transport,
 not necessarily working from home. STOCD describes household occupancy, not
 whether the individual personally owns the home.
 
-## Scope consistency review
+## Scope consistency rule
 
 Some adult records meet CATPC 0 and CATL 1 but have MOCO 40, labelled outside a
 household. No individual examples or small-cell counts are published here. The
-profiler marks this inconsistency as a failed gate; it does not guess another
-cohabitation category. Real-data aggregate building is blocked until an explicit
-treatment decision is recorded. Detailed diagnostics stay in ignored `data/reports/`.
+adopted policy `adult-households-v0.2.0` excludes these records from every
+numerator and denominator without guessing another cohabitation category. This
+rule was explicitly approved on 11 December 2026. Other scope inconsistencies
+continue to fail validation. Detailed diagnostics stay in ignored `data/reports/`.
 
 ## Reproduce locally
 
@@ -77,8 +79,47 @@ uv run --project backend --locked python -m mon_double.profiling \
 ```
 
 The command exits unsuccessfully on failed gates. The benchmark tool also rejects
-a failed profile or a changed source checksum. Its candidate aggregate is private
-and unsuppressed, and is never a public serving artifact.
+a failed profile, changed source checksum or obsolete eligibility policy. Its
+candidate aggregate is private and unsuppressed, never a public serving artifact.
+
+```bash
+uv run --project backend --locked python -m mon_double.benchmarking \
+  data/raw/RP2023_indreg.parquet --contract data/mappings/rp2023.yml \
+  --profile data/reports/rp2023-profile.json \
+  --artifact data/staging/rp2023-candidate.parquet \
+  --output data/reports/rp2023-benchmark.json \
+  --hardware-label 'Describe the actual host model and RAM'
+```
+
+## Local measurements
+
+Measured on 11 December 2026 on an Apple M3 (Mac15,12), 16 GiB RAM, macOS/arm64,
+Python 3.12.9 and DuckDB 2.0.1. DuckDB used two threads and a 1 GB memory limit.
+The private candidate Parquet contained 257,006 aggregate cells, occupied
+4,489,801 bytes, and took 0.419 seconds to build from the local source file.
+
+Three repetitions per fixed scenario, median scan times:
+
+| Offline scenario | Source scan | Aggregate scan |
+| --- | ---: | ---: |
+| Age | 75.358 ms | 4.384 ms |
+| Age and cohabitation | 57.355 ms | 3.941 ms |
+| Age, employment, housing and education | 125.435 ms | 4.463 ms |
+
+Record counts matched exactly in all checks. Weight sums and squared weight sums
+matched with relative tolerance 1e-10 and absolute tolerance 1e-8. These are local
+offline measurements with uncontrolled OS caches, not HTTP latency, cold-cache
+timings or a load test. Candidate byte size and order may vary between builds.
+Source, code and artifact checksums are recorded in the local benchmark report.
+
+## Feasibility boundary
+
+The source supports joint-profile and age-cohort aggregation with the versioned
+scope above. It also covers all 17 reviewed regions; regional comparisons still
+need adequate support and comparable denominators. A narrative may describe only
+verified metrics, without personality or causal claims. Public cards require
+separate implementation and disclosure-policy checks; the candidate cube must
+not be copied into a public frontend.
 
 INSEE's [general reuse terms](https://www.insee.fr/fr/information/2008466) identify
 Licence Ouverte 2.0 unless stated otherwise, with source/date attribution and

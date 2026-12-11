@@ -1,6 +1,12 @@
 {
   "mapping_version": "0.1.0-metadata-only",
-  "status": "observed_codes_verified_scope_review_required",
+  "status": "observed_codes_verified_scope_exclusion_approved",
+  "eligibility_policy": {
+    "version": "adult-households-v0.2.0",
+    "adopted_on": "2026-12-11",
+    "base": "Adults aged 18+ with CATPC=0 and CATL=1",
+    "exclusion": "Exclude MOCO=40 from that base for every calculation; do not reclassify"
+  },
   "metadata_sha256": "b5889469c178776797d51e04b8d2417943b0cd6a909cbbda201f4c93fabef3f2",
   "fields": {
     "AGEREV": {

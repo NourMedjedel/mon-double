@@ -24,7 +24,11 @@ FIELDS = (
     "REGION",
     "IPONDI",
 )
-ADULT_HOUSEHOLD = "TRY_CAST(AGEREV AS INTEGER) >= 18 AND CATPC = '0' AND CATL = '1'"
+ELIGIBILITY_POLICY_VERSION = "adult-households-v0.2.0"
+BASE_ADULT_HOUSEHOLD = "TRY_CAST(AGEREV AS INTEGER) >= 18 AND CATPC = '0' AND CATL = '1'"
+# Explicit exclusion approved on 2026-12-11. Never impute a replacement category.
+COHABITATION_CONFLICT = f"({BASE_ADULT_HOUSEHOLD}) AND MOCO = '40'"
+ADULT_HOUSEHOLD = f"({BASE_ADULT_HOUSEHOLD}) AND MOCO != '40'"
 
 
 def sha256_file(path: Path) -> str:
@@ -56,7 +60,10 @@ def profile_source(
 ) -> dict:
     """Return local-only aggregate diagnostics; never return example individual records."""
     started = perf_counter()
-    expected = yaml.safe_load(contract.read_text(encoding="utf-8"))["fields"]
+    snapshot = yaml.safe_load(contract.read_text(encoding="utf-8"))
+    expected = snapshot["fields"]
+    if snapshot.get("eligibility_policy", {}).get("version") != ELIGIBILITY_POLICY_VERSION:
+        raise ValueError("Eligibility contract changed; explicit scope review is required.")
     if set(expected) != set(FIELDS):
         raise ValueError("Selected fields changed; explicit source review is required.")
     with duckdb.connect(config={"threads": 2, "memory_limit": "1GB"}) as connection:
@@ -86,6 +93,8 @@ def profile_source(
             unexpected[field] = sorted(set(frequencies[field]) - set(expected[field]["codes"]))
         scope = connection.execute(f"""
             SELECT COUNT(*) FILTER (WHERE {ADULT_HOUSEHOLD}),
+                COUNT(*) FILTER (WHERE {BASE_ADULT_HOUSEHOLD}),
+                COUNT(*) FILTER (WHERE {COHABITATION_CONFLICT}),
                 COUNT(*) FILTER (WHERE CATPC = '0' AND CATL != '1'),
                 COUNT(*) FILTER (WHERE CATPC != '0' AND CATL = '1'),
                 COUNT(*) FILTER (WHERE {ADULT_HOUSEHOLD} AND MOCO = '40'),
@@ -99,6 +108,8 @@ def profile_source(
             zip(
                 [
                     "adult_household_n",
+                    "base_adult_household_n",
+                    "approved_cohabitation_exclusion_n",
                     "household_outside_main_residence_n",
                     "nonhousehold_in_main_residence_n",
                     "adult_household_moco40_n",
@@ -120,11 +131,24 @@ def profile_source(
             "known_geography": set(frequencies["REGION"]) == set(expected["REGION"]["codes"]),
             "nonempty_scope": scopes["adult_household_n"] > 0,
             "consistent_scope": all(
-                value == 0 for key, value in scopes.items() if key != "adult_household_n"
+                value == 0
+                for key, value in scopes.items()
+                if key
+                not in {
+                    "adult_household_n",
+                    "base_adult_household_n",
+                    "approved_cohabitation_exclusion_n",
+                }
+            ),
+            "exclusion_accounted_for": (
+                scopes["base_adult_household_n"]
+                == scopes["adult_household_n"] + scopes["approved_cohabitation_exclusion_n"]
             ),
         }
     return {
-        "report_version": "0.1.0",
+        "report_version": "0.2.0",
+        "eligibility_policy_version": ELIGIBILITY_POLICY_VERSION,
+        "profiling_code_sha256": sha256_file(Path(__file__)),
         "generated_at": datetime.now(UTC).isoformat(),
         "input_sha256": sha256_file(path),
         "input_bytes": path.stat().st_size,
@@ -159,11 +183,20 @@ def profile_source(
     }
 
 
-def write_private_report(report: dict, output: Path, contract: Path) -> None:
-    private_root = contract.resolve().parents[2] / "data/reports"
+def private_destination(output: Path, contract: Path, directory: str) -> Path:
+    if directory not in {"reports", "staging"}:
+        raise ValueError("Unknown private directory.")
+    private_root = contract.resolve().parents[2] / "data" / directory
+    if private_root.resolve() != private_root:
+        raise ValueError("Ignored private directories must not redirect through symlinks.")
     output = output.resolve()
-    if not output.is_relative_to(private_root.resolve()):
-        raise ValueError("Detailed reports must stay in the ignored data/reports directory.")
+    if not output.is_relative_to(private_root):
+        raise ValueError(f"Output must stay in the ignored data/{directory} directory.")
+    return output
+
+
+def write_private_report(report: dict, output: Path, contract: Path) -> None:
+    output = private_destination(output, contract, "reports")
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
