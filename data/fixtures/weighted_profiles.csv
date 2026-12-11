@@ -1,0 +1,7 @@
+age_band,cohabitation,activity,education,housing,commute,region,weight
+30_39,alone,employed_salaried,higher,tenant,public_transit,52,0.50
+30_39,couple_without_children,employed_salaried,higher,tenant,bicycle,52,1.25
+40_49,couple_with_children,employed_own_account,secondary,owner,car,53,2.00
+18_24,child_in_family,student,secondary,tenant,NA,11,0.75
+65_plus,alone,retired,vocational,owner,NA,75,1.50
+25_29,other_household,unemployed,no_qualification,rent_free,NA,44,0.25

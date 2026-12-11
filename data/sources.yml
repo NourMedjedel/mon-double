@@ -1,0 +1,29 @@
+sources:
+  rp2023_indreg:
+    publisher: INSEE
+    reference_year: 2023
+    publication_date: '2026-06-29'
+    verified_on: '2026-12-11'
+    source_url: https://www.insee.fr/fr/statistiques/9004831
+    dictionary_url: https://www.insee.fr/fr/statistiques/fichier/9004831/contenu_RP2023_indreg.pdf
+    methodology_url: https://www.insee.fr/fr/information/2383215
+    metadata:
+      url: https://www.insee.fr/fr/statistiques/fichier/9004831/varmod_indreg_2023.csv
+      sha256: b5889469c178776797d51e04b8d2417943b0cd6a909cbbda201f4c93fabef3f2
+      downloaded_bytes: 265380
+    national_data:
+      url: https://www.insee.fr/fr/statistiques/fichier/9004831/RP2023_indreg.parquet
+      advertised_size_mb: 608
+      advertised_rows: 17702858
+      advertised_columns: 101
+      downloaded: false
+      sha256: null
+    geography:
+      production_year: 2025
+      metadata_region_codes: ['01', '02', '03', '04', '11', '24', '27', '28', '32', '44', '52', '53', '75', '76', '84', '93', '94']
+      actual_data_coverage_verified: false
+    reuse_terms:
+      status: pending_source_specific_review
+      attribution: INSEE, Recensement de la population 2023, fichier individus localisés à la région
+    status: metadata_verified_full_data_profile_pending
+    real_data_release_allowed: false

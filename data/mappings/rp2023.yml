@@ -1,0 +1,270 @@
+{
+  "mapping_version": "0.1.0-metadata-only",
+  "status": "draft_not_for_real_results",
+  "metadata_sha256": "b5889469c178776797d51e04b8d2417943b0cd6a909cbbda201f4c93fabef3f2",
+  "fields": {
+    "AGEREV": {
+      "type": "CHAR",
+      "codes": {
+        "000": "Moins de 1 an",
+        "001": "1 an",
+        "002": "2 ans",
+        "003": "3 ans",
+        "004": "4 ans",
+        "005": "5 ans",
+        "006": "6 ans",
+        "007": "7 ans",
+        "008": "8 ans",
+        "009": "9 ans",
+        "010": "10 ans",
+        "011": "11 ans",
+        "012": "12 ans",
+        "013": "13 ans",
+        "014": "14 ans",
+        "015": "15 ans",
+        "016": "16 ans",
+        "017": "17 ans",
+        "018": "18 ans",
+        "019": "19 ans",
+        "020": "20 ans",
+        "021": "21 ans",
+        "022": "22 ans",
+        "023": "23 ans",
+        "024": "24 ans",
+        "025": "25 ans",
+        "026": "26 ans",
+        "027": "27 ans",
+        "028": "28 ans",
+        "029": "29 ans",
+        "030": "30 ans",
+        "031": "31 ans",
+        "032": "32 ans",
+        "033": "33 ans",
+        "034": "34 ans",
+        "035": "35 ans",
+        "036": "36 ans",
+        "037": "37 ans",
+        "038": "38 ans",
+        "039": "39 ans",
+        "040": "40 ans",
+        "041": "41 ans",
+        "042": "42 ans",
+        "043": "43 ans",
+        "044": "44 ans",
+        "045": "45 ans",
+        "046": "46 ans",
+        "047": "47 ans",
+        "048": "48 ans",
+        "049": "49 ans",
+        "050": "50 ans",
+        "051": "51 ans",
+        "052": "52 ans",
+        "053": "53 ans",
+        "054": "54 ans",
+        "055": "55 ans",
+        "056": "56 ans",
+        "057": "57 ans",
+        "058": "58 ans",
+        "059": "59 ans",
+        "060": "60 ans",
+        "061": "61 ans",
+        "062": "62 ans",
+        "063": "63 ans",
+        "064": "64 ans",
+        "065": "65 ans",
+        "066": "66 ans",
+        "067": "67 ans",
+        "068": "68 ans",
+        "069": "69 ans",
+        "070": "70 ans",
+        "071": "71 ans",
+        "072": "72 ans",
+        "073": "73 ans",
+        "074": "74 ans",
+        "075": "75 ans",
+        "076": "76 ans",
+        "077": "77 ans",
+        "078": "78 ans",
+        "079": "79 ans",
+        "080": "80 ans",
+        "081": "81 ans",
+        "082": "82 ans",
+        "083": "83 ans",
+        "084": "84 ans",
+        "085": "85 ans",
+        "086": "86 ans",
+        "087": "87 ans",
+        "088": "88 ans",
+        "089": "89 ans",
+        "090": "90 ans",
+        "091": "91 ans",
+        "092": "92 ans",
+        "093": "93 ans",
+        "094": "94 ans",
+        "095": "95 ans",
+        "096": "96 ans",
+        "097": "97 ans",
+        "098": "98 ans",
+        "099": "99 ans",
+        "100": "100 ans",
+        "101": "101 ans",
+        "102": "102 ans",
+        "103": "103 ans",
+        "104": "104 ans",
+        "105": "105 ans",
+        "106": "106 ans",
+        "107": "107 ans",
+        "108": "108 ans",
+        "109": "109 ans",
+        "110": "110 ans",
+        "111": "111 ans",
+        "112": "112 ans",
+        "113": "113 ans",
+        "114": "114 ans",
+        "115": "115 ans",
+        "116": "116 ans",
+        "117": "117 ans",
+        "118": "118 ans",
+        "119": "119 ans",
+        "120": "120 ans"
+      }
+    },
+    "CATL": {
+      "type": "CHAR",
+      "codes": {
+        "1": "Résidences principales",
+        "Z": "Hors logement ordinaire"
+      }
+    },
+    "CATPC": {
+      "type": "CHAR",
+      "codes": {
+        "0": "Population des ménages",
+        "1": "Population des communautés",
+        "2": "Population des habitations mobiles, sans abri, bateliers"
+      }
+    },
+    "MOCO": {
+      "type": "CHAR",
+      "codes": {
+        "11": "Enfants d'un couple",
+        "12": "Enfants d'une famille monoparentale",
+        "21": "Adultes d'un couple sans enfant",
+        "22": "Adultes d'un couple avec enfant(s)",
+        "23": "Adultes d'une famille monoparentale",
+        "31": "Hors famille dans ménage de plusieurs personnes",
+        "32": "Personnes vivant seules",
+        "40": "Personnes vivant hors ménage"
+      }
+    },
+    "TACT": {
+      "type": "CHAR",
+      "codes": {
+        "11": "Actifs ayant un emploi, y compris sous apprentissage ou en stage rémunéré.",
+        "12": "Chômeurs",
+        "21": "Retraités ou préretraités",
+        "22": "Elèves, étudiants, stagiaires non rémunéré de 14 ans ou plus",
+        "23": "Moins de 14 ans",
+        "24": "Femmes ou hommes au foyer",
+        "25": "Autres inactifs"
+      }
+    },
+    "TACTD16": {
+      "type": "CHAR",
+      "codes": {
+        "111": "Actifs ayant un emploi exclusivement",
+        "112": "Actifs ayant un emploi s'étant déclaré chômeur",
+        "113": "Actifs ayant un emploi s'étant déclaré retraité",
+        "114": "Actifs ayant un emploi s'étant déclaré élève",
+        "115": "Actifs ayant un emploi s'étant déclaré homme ou femme au foyer",
+        "116": "Actifs ayant un emploi s'étant déclaré en autre situation",
+        "122": "Chômeurs exclusivement",
+        "123": "Chômeurs s'étant déclaré retraité ou préretraité",
+        "124": "Chômeurs s'étant déclaré élève, étudiant",
+        "125": "Chômeurs s'étant déclaré homme ou femme au foyer",
+        "126": "Chômeurs s'étant déclaré en autre situation",
+        "210": "Retraités ou préretraités",
+        "220": "Elèves, étudiants, stagiaires non rémunérés de 14 ans ou plus",
+        "230": "Personnes âgées de moins de 14 ans",
+        "240": "Hommes ou femmes au foyer",
+        "250": "Autres inactifs"
+      }
+    },
+    "STAT": {
+      "type": "CHAR",
+      "codes": {
+        "111": "Salarié(e)",
+        "121": "A son compte (y compris gérant(e) de société ou chef(fe) d’entreprise salarié(e))",
+        "122": "Non rémunéré(e) mais travaille avec un membre de sa famille",
+        "ZZZ": "Sans objet"
+      }
+    },
+    "DIPL": {
+      "type": "CHAR",
+      "codes": {
+        "101": "Aucun diplôme",
+        "102": "CEP (certificat d’études primaires)",
+        "103": "BEPC, brevet élémentaire, brevet des collèges, DNB",
+        "104": "CAP, BEP ou diplôme de niveau équivalent",
+        "105": "Baccalauréat général ou technologique, brevet supérieur, capacité en droit, DAEU, ESEU",
+        "106": "Baccalauréat professionnel, brevet professionnel, de technicien ou d’enseignement, diplôme équivalent",
+        "108": "BTS, DUT, Deug, Deust, diplôme de la santé ou du social de niveau bac+2, diplôme équivalent",
+        "109": "Licence, licence pro, BUT, maîtrise, diplôme équivalent de niveau bac+3 ou bac+4",
+        "110": "Master, DEA, DESS, diplôme grande école niveau bac+5, doctorat de santé",
+        "111": "Doctorat de recherche (hors santé)",
+        "ZZZ": "Hors champ (individu de moins de 14 ans)"
+      }
+    },
+    "STOCD": {
+      "type": "CHAR",
+      "codes": {
+        "10": "Propriétaire",
+        "21": "Locataire ou sous-locataire d'un logement loué vide non HLM",
+        "22": "Locataire ou sous-locataire d'un logement loué vide HLM",
+        "23": "Locataire ou sous-locataire d'un logement loué meublé ou d'une chambre d'hôtel",
+        "30": "Logé gratuitement",
+        "ZZ": "Hors logement ordinaire"
+      }
+    },
+    "TRANS": {
+      "type": "CHAR",
+      "codes": {
+        "1": "Pas de transport",
+        "2": "Marche à pied (ou rollers, patinette)",
+        "3": "Vélo (y compris à assistance électrique)",
+        "4": "Deux-roues motorisé",
+        "5": "Voiture, camion, fourgonnette",
+        "6": "Transports en commun",
+        "Z": "Sans objet"
+      }
+    },
+    "REGION": {
+      "type": "CHAR",
+      "codes": {
+        "01": "Guadeloupe",
+        "02": "Martinique",
+        "03": "Guyane",
+        "04": "La Réunion",
+        "11": "Île-de-France",
+        "24": "Centre-Val de Loire",
+        "27": "Bourgogne-Franche-Comté",
+        "28": "Normandie",
+        "32": "Hauts-de-France",
+        "44": "Grand Est",
+        "52": "Pays de la Loire",
+        "53": "Bretagne",
+        "75": "Nouvelle-Aquitaine",
+        "76": "Occitanie",
+        "84": "Auvergne-Rhône-Alpes",
+        "93": "Provence-Alpes-Côte d'Azur",
+        "94": "Corse"
+      }
+    },
+    "IPONDI": {
+      "type": "numeric",
+      "codes": {
+        "NA": "NA"
+      }
+    }
+  }
+}
