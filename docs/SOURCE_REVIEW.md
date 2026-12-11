@@ -1,19 +1,25 @@
 # RP2023 source feasibility review
 
-Reviewed on 11 December 2026. This is a **metadata review**, not a completed M0
-data profile or approval for public statistical results.
+Reviewed on 11 December 2026 against the official metadata and national Parquet.
+Real-data results remain disabled pending the scope consistency review below.
 
 ## Verified evidence
 
 - The [official publication](https://www.insee.fr/fr/statistiques/9004831)
   is dated 29 June 2026. It advertises 17,702,858 observations, 101 fields and a
-  608 MB national Parquet. These are publisher figures, not locally measured counts.
+  608 MB national Parquet. The downloaded file confirms 17,702,858 rows and 101 columns.
 - The Parquet URL in `data/sources.yml` was obtained from that page's national
   download link. An HTTP HEAD request returned 200; it did not provide a size.
 - The official metadata CSV was retrieved: 265,380 bytes, SHA-256
   `b5889469c178776797d51e04b8d2417943b0cd6a909cbbda201f4c93fabef3f2`.
-- Available disk space was approximately 130 GiB when checked before download
-  planning. The national microdata download has not been started.
+- The complete national file was downloaded locally: 637,707,093 bytes, SHA-256
+  `0b254410209f383841b84a0bc1a8d45f3dd4906521127342c54bd6527779615e`.
+  It is excluded from Git and will not be deployed with the application.
+- The selected categories are VARCHAR; IPONDI is DOUBLE. All selected codes match
+  the metadata, no selected category is null, and all person weights are finite
+  and strictly positive. Fractional weights are retained.
+- Observed geography matches the 17 metadata regions, including Guadeloupe,
+  Martinique, Guyane and La Réunion, and excluding Mayotte.
 
 ## Selected fields
 
@@ -23,15 +29,15 @@ It deliberately omits household identifiers and unrelated personal dimensions.
 
 | Purpose | Metadata evidence | Remaining check |
 | --- | --- | --- |
-| Age | AGEREV lists string codes 000 through 120 | Actual types, range, missingness |
-| Adult household scope | CATPC 0; CATL 1 | Validate the combined filter on actual records |
-| Cohabitation | MOCO 11, 12, 21, 22, 23, 31, 32, 40 | Actual frequencies and eligible universe |
-| Activity | TACT, TACTD16 and STAT | Validate precedence and applicability; STAT 121 includes some salaried company heads |
-| Education | DIPL categories 101–106, 108–111 and ZZZ | Review the proposed coarse groups before UI options |
-| Housing | STOCD 10, 21, 22, 23, 30 and ZZ in CSV | Resolve PDF discrepancy below |
-| Commute | TRANS 1–6 and Z | Restrict denominator to employed adults with applicable known values |
-| Region | 17 codes listed, including 01–04, with no 06 | Verify actual coverage; do not infer scope from dictionary alone |
-| Person weights | IPONDI is numeric metadata | Actual distribution, nulls, finite positive values and precision |
+| Age | Three-character source codes, all known to the metadata | Preserve the proposed coarse bands |
+| Adult household scope | CATPC 0 and CATL 1 are consistent | Resolve contradictory cohabitation below |
+| Cohabitation | All observed MOCO codes are known | Some MOCO 40 values conflict with the household scope |
+| Activity | Employed adults have applicable known STAT values | Review final user-facing labels; STAT 121 includes some salaried company heads |
+| Education | All observed DIPL codes are known | Review coarse labels before questionnaire implementation |
+| Housing | Observed STOCD codes match the CSV | No observed code 00; PDF difference resolved for this file |
+| Commute | Employed adults have applicable TRANS; others have Z | Keep the employed-only denominator when selected |
+| Region | Actual coverage matches all 17 metadata regions | No Mayotte comparison |
+| Person weights | Finite, positive DOUBLE values, including fractional weights | No rounding before aggregation |
 
 The [dictionary PDF](https://www.insee.fr/fr/statistiques/fichier/9004831/contenu_RP2023_indreg.pdf)
 and [source methodology](https://www.insee.fr/fr/information/2383215) were consulted.
@@ -42,28 +48,38 @@ or national Parquet.
 
 The PDF lists CATL 2, 3 and 4 and STOCD 00, while the current metadata CSV does
 not list those categories. The CSV lists CATL 1/Z and STOCD 10/21/22/23/30/ZZ.
-These differences may describe unused categories, but **that has not been verified**.
-No production mapper is implemented. Do not silently reconcile the documents or
-accept an unlisted observed code.
+The actual Parquet contains only the categories listed in the CSV, resolving this
+difference for the downloaded source version. Any future unlisted code still
+requires review; the PDF's wider list is not an implicit acceptance rule.
 
 Also preserve the official meaning of MOCO 31: people outside a family in a
 multi-person household, not necessarily roommates. TRANS 1 means no transport,
 not necessarily working from home. STOCD describes household occupancy, not
 whether the individual personally owns the home.
 
-## Go or no-go
+## Scope consistency review
 
-**Go:** repository foundations and synthetic tests.
+Some adult records meet CATPC 0 and CATL 1 but have MOCO 40, labelled outside a
+household. No individual examples or small-cell counts are published here. The
+profiler marks this inconsistency as a failed gate; it does not guess another
+cohabitation category. Real-data aggregate building is blocked until an explicit
+treatment decision is recorded. Detailed diagnostics stay in ignored `data/reports/`.
 
-**No-go:** real-data cards, public queries and benchmarks. Remaining M0 work:
+## Reproduce locally
 
-1. Download once with a checksum, then inspect the actual Parquet schema and only
-   the approved fields. Recheck disk and network first.
-2. Resolve category differences, frequency tables, sentinel values, eligibility,
-   geographic scope and weight-quality gates. Keep diagnostic outputs local.
-3. Verify source-specific attribution and reuse terms.
-4. Review the bounded query families, denominators, suppression and differencing
-   risks; public release remains disabled.
-5. Measure candidate aggregate size and build/query timings on documented hardware.
+After obtaining the official national Parquet in ignored `data/raw/`:
 
-Do not treat the foundation tests as evidence that any of these real-data checks passed.
+```bash
+uv run --project backend --locked python -m mon_double.profiling \
+  data/raw/RP2023_indreg.parquet --contract data/mappings/rp2023.yml \
+  --expected-rows 17702858 --expected-columns 101 \
+  --output data/reports/rp2023-profile.json
+```
+
+The command exits unsuccessfully on failed gates. The benchmark tool also rejects
+a failed profile or a changed source checksum. Its candidate aggregate is private
+and unsuppressed, and is never a public serving artifact.
+
+INSEE's [general reuse terms](https://www.insee.fr/fr/information/2008466) identify
+Licence Ouverte 2.0 unless stated otherwise, with source/date attribution and
+preservation of meaning. Record source and vintage on future result cards.

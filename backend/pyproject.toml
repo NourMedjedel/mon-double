@@ -3,7 +3,10 @@ name = "mon-double"
 version = "0.1.0"
 description = "Reproducible foundations for a French statistical portrait"
 requires-python = ">=3.12,<3.13"
-dependencies = ["PyYAML==6.0.4"]
+dependencies = [
+    "duckdb==2.0.1",
+    "PyYAML==6.0.4",
+]
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "ruff==0.17.7"]

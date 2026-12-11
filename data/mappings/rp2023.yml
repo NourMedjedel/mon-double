@@ -1,6 +1,6 @@
 {
   "mapping_version": "0.1.0-metadata-only",
-  "status": "draft_not_for_real_results",
+  "status": "observed_codes_verified_scope_review_required",
   "metadata_sha256": "b5889469c178776797d51e04b8d2417943b0cd6a909cbbda201f4c93fabef3f2",
   "fields": {
     "AGEREV": {

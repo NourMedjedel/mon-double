@@ -16,14 +16,18 @@ sources:
       advertised_size_mb: 608
       advertised_rows: 17702858
       advertised_columns: 101
-      downloaded: false
-      sha256: null
+      downloaded: true
+      downloaded_bytes: 637707093
+      downloaded_on: '2026-12-11'
+      sha256: 0b254410209f383841b84a0bc1a8d45f3dd4906521127342c54bd6527779615e
     geography:
       production_year: 2025
       metadata_region_codes: ['01', '02', '03', '04', '11', '24', '27', '28', '32', '44', '52', '53', '75', '76', '84', '93', '94']
-      actual_data_coverage_verified: false
+      actual_data_coverage_verified: true
     reuse_terms:
-      status: pending_source_specific_review
-      attribution: INSEE, Recensement de la population 2023, fichier individus localisés à la région
-    status: metadata_verified_full_data_profile_pending
+      status: official_general_terms_checked
+      license: etalab-2.0
+      terms_url: https://www.insee.fr/fr/information/2008466
+      attribution: 'Source : Insee, Recensement de la population 2023, fichier individus localisés à la région, publié le 29 juin 2026'
+    status: downloaded_scope_consistency_review_required
     real_data_release_allowed: false
