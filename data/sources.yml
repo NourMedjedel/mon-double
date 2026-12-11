@@ -32,3 +32,15 @@ sources:
     eligibility_policy_version: adult-households-v0.2.0
     status: source_profile_passed_publication_review_pending
     real_data_release_allowed: false
+
+validation_references:
+  men7_rp2023:
+    purpose: independent_official_marginal_check_not_a_query_source
+    source_url: https://www.insee.fr/fr/statistiques/9005652?geo=FE-1&sommaire=9005654
+    csv_url: https://www.insee.fr/fr/statistiques/tableaux/9005652/FE/1/td_rp_men7.csv
+    downloaded_bytes: 6980
+    sha256: 789d73f0500add372043807929729238d8f99be17486521eb277e6006a212d3b
+    verified_on: '2026-12-11'
+    reference_year: 2023
+    rounding: whole_people_per_published_cell
+    checked_population: ages_25_plus_household_population_both_sexes

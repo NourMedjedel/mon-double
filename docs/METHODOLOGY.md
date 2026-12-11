@@ -44,6 +44,23 @@ Real-data results remain disabled pending review of the public query and disclos
 See [source verification](SOURCE_REVIEW.md) for the offline checks and measurements.
 No AI provider receives questionnaire data and no LLM is used in the foundation.
 
+## Offline real-data preparation
+
+The private national questionnaire cube uses `rp2023-questionnaire-v1`, retaining
+the joint distribution and three weight moments from the validated candidate.
+Regions and finer source categories are merged only where the existing six
+questions deliberately group them. The approved scope exclusion still applies
+globally. A skipped answer removes a filter; selecting commute restricts the
+denominator to employed adults even when activity was skipped.
+
+Five fixed comparisons match the raw national source for matching, complementary
+and eligible populations. Ten broad marginal checks also agree with the published
+MEN7 table within its whole-person rounding precision; this is not validation of
+every possible joint profile. Provenance checks, normalization rules, reproduction
+commands and measured loading/query costs are in [source verification](SOURCE_REVIEW.md).
+The real cube is private and unsuppressed. It cannot be activated by questionnaire
+input, and building it does not change the synthetic-only application.
+
 ## Interactive synthetic demo
 
 `demo-v1` defines the six questionnaire enums shared by the API and interface.

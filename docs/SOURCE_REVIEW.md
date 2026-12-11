@@ -30,11 +30,11 @@ It deliberately omits household identifiers and unrelated personal dimensions.
 
 | Purpose | Metadata evidence | Remaining check |
 | --- | --- | --- |
-| Age | Three-character source codes, all known to the metadata | Preserve the proposed coarse bands |
+| Age | Three-character source codes, all known to the metadata | Coarse bands implemented and boundary-tested |
 | Adult household scope | CATPC 0 and CATL 1, with the approved MOCO exclusion | Apply the same scope in every calculation |
 | Cohabitation | All observed MOCO codes are known | Do not reclassify excluded contradictions |
-| Activity | Employed adults have applicable known STAT values | Review final user-facing labels; STAT 121 includes some salaried company heads |
-| Education | All observed DIPL codes are known | Review coarse labels before questionnaire implementation |
+| Activity | Employed adults have applicable known STAT values | Mapping implemented; STAT 121 includes some salaried company heads |
+| Education | All observed DIPL codes are known | Coarse categories implemented without discarding eligible records |
 | Housing | Observed STOCD codes match the CSV | No observed code 00; PDF difference resolved for this file |
 | Commute | Employed adults have applicable TRANS; others have Z | Keep the employed-only denominator when selected |
 | Region | Actual coverage matches all 17 metadata regions | No Mayotte comparison |
@@ -112,6 +112,82 @@ offline measurements with uncontrolled OS caches, not HTTP latency, cold-cache
 timings or a load test. Candidate byte size and order may vary between builds.
 Source, code and artifact checksums are recorded in the local benchmark report.
 
+## National questionnaire cube
+
+`normalization.py` implements `rp2023-questionnaire-v1` for the existing six
+questions. It operates on the verified private candidate, not another download.
+It merges regions, source diploma bands and housing subcategories, retaining the
+joint distribution rather than multiplying marginal percentages.
+
+| Question | Reviewed source grouping |
+| --- | --- |
+| Age | Existing 18–24, 25–29, 30–39, 40–49, 50–64 and 65+ bands |
+| Household | MOCO 11/12 → child in family; 21/22/23/31/32 retain their documented meanings |
+| Activity | TACT 11 uses STAT 111/121/122; TACT 12/21/22 become unemployed/retired/student; 24/25 become other inactive |
+| Education | DIPL 101; 102/103; 104; 105/106; 108/109/110/111 form the five questionnaire groups |
+| Housing | STOCD 10 → owner; 21/22/23 → tenant; 30 → rent-free |
+| Commute | TRANS 1–6 map directly; non-employed records retain an inapplicable NULL |
+
+Unmapped eligible categories, contradictory applicability, changed checksums or
+failed provenance gates stop the build. The compact cube preserves record counts,
+weight sums and squared weight sums. Its data and manifests stay in ignored
+`data/staging/`; they are not public assets or approved serving artifacts.
+
+Measured on the same Apple M3/16 GiB host on 11 December 2026:
+
+- National source: **637,707,093 bytes**; intermediate candidate: **4,489,801 bytes**.
+- Questionnaire cube: **153,166 bytes**, **8,799 aggregate cells**.
+- Additional normalization: **0.094 seconds**, excluding initial download/profiling.
+- Load into the in-memory reader once: **8.918 ms**. Subsequent comparisons do not
+  read the Parquet again. Shared-connection access is serialized across threads.
+- An unchanged, checksum-verified artifact is reused; no source download or
+  full national scan occurs during a normal cube build/cache check.
+
+Seven repetitions per fixed scenario, medians:
+
+| Offline comparison | Direct national file | Loaded questionnaire cube |
+| --- | ---: | ---: |
+| Age only | 477.812 ms | 1.326 ms |
+| Merged family and education groups | 567.200 ms | 1.455 ms |
+| All six answers | 570.675 ms | 1.670 ms |
+| Retired and homeowner | 527.699 ms | 1.488 ms |
+| Commute with activity skipped | 378.655 ms | 1.408 ms |
+
+Each comparison calculates matching, complementary and eligible populations.
+These are more extensive queries than the earlier M0 numerator-only scans.
+Counts matched exactly, and both weight moments matched the direct source within
+relative tolerance 1e-10 / absolute tolerance 1e-8. Source scans used two threads
+and a 1 GB limit; the loaded cube used one thread and a 128 MB limit. OS cache state
+was uncontrolled. These are local calculation timings, not HTTP latency, a memory
+usage measurement or a concurrent load benchmark.
+
+## Independent official checks
+
+The [published national MEN7 table](https://www.insee.fr/fr/statistiques/9005652?geo=FE-1&sommaire=9005654)
+provides an independent check on the five age bands from 25+ and their living-alone
+populations. All **10 comparisons pass** within rounding tolerance: 0.5 person per
+summed published cell plus 0.01 for floating-point arithmetic. This checks selected
+marginals, not every joint combination. The 18–24 band cannot be isolated from
+MEN7's published 15–19 grouping and is checked only against the raw source here.
+National marginal agreement is observed despite the reference table using 2026
+geography and the detail file using 2025 geography; no regional-boundary equivalence
+is inferred from that national agreement.
+
+The downloaded reference CSV is 6,980 bytes; its URL and SHA-256 are pinned under
+`validation_references` in `data/sources.yml`. It is used for validation only.
+After the preceding profiling and candidate-build commands:
+
+```bash
+curl --fail --location --output data/raw/td_rp_men7_france2023.csv \
+  https://www.insee.fr/fr/statistiques/tableaux/9005652/FE/1/td_rp_men7.csv
+uv run --project backend --locked python -m mon_double.real_statistics \
+  --verify-source --verify-official
+```
+
+Without the verification flags, the same command builds or reuses the compact
+cube without scanning the raw national file. Verification reports stay in ignored
+`data/reports/`. The command never changes the API's synthetic-only mode.
+
 ## Feasibility boundary
 
 The source supports joint-profile and age-cohort aggregation with the versioned
@@ -120,6 +196,12 @@ need adequate support and comparable denominators. A narrative may describe only
 verified metrics, without personality or causal claims. Public cards require
 separate implementation and disclosure-policy checks; the candidate cube must
 not be copied into a public frontend.
+
+Before a real-data card is enabled, review the complete allowed query family,
+suppression/differencing behavior and the display of supported rates below 0.05%:
+rounding those to `0.0%` would misleadingly suggest zero. Statistical support
+thresholds are not a disclosure guarantee. Regional cards and sharing are outside
+this offline national-cube change.
 
 INSEE's [general reuse terms](https://www.insee.fr/fr/information/2008466) identify
 Licence Ouverte 2.0 unless stated otherwise, with source/date attribution and
