@@ -85,7 +85,15 @@ const ringOffset = computed(
 
 async function focusHeading() {
   await nextTick();
-  heading.value?.focus();
+  const title = heading.value;
+  if (!title) return;
+  title.focus({ preventScroll: true });
+  // Keep the new question and its progress visible, including after a tall step.
+  const card = title.closest<HTMLElement>(".question-card, .result-card");
+  if (!card) return;
+  const bounds = card.getBoundingClientRect();
+  if (bounds.top < 16 || bounds.bottom > window.innerHeight - 16)
+    card.scrollIntoView({ block: "start", behavior: "instant" });
 }
 async function initialize() {
   error.value = "";
