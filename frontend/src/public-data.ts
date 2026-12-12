@@ -111,7 +111,12 @@ export async function createPortrait(
           message:
             "Complétez les questions pour voir le profil complet. Vous pouvez aussi choisir de comparer uniquement votre âge, ou explorer les critères séparément ci-dessous.",
         }
-      : {}),
+      : !rate
+        ? {
+            message:
+              "Ce profil n’a pas de résultat publiable dans le catalogue. Cela ne signifie pas qu’il n’existe pas.",
+          }
+        : {}),
     ...(rate ? { metric: metric(rate) } : {}),
     denominator_label: population,
     criteria_used: criteria,
