@@ -21,6 +21,25 @@ const answers = ref<Answers>(emptyAnswers());
 const step = ref(0);
 const result = ref<Portrait | null>(null);
 const busy = ref(false);
+const portraitSignal = computed(() =>
+  Object.values(answers.value).filter(Boolean).join("|"),
+);
+function followPointer(event: PointerEvent) {
+  const surface = event.currentTarget as HTMLElement;
+  surface.style.setProperty(
+    "--look-x",
+    `${(event.clientX / window.innerWidth - 0.5) * 9}px`,
+  );
+  surface.style.setProperty(
+    "--look-y",
+    `${(event.clientY / window.innerHeight - 0.5) * 6}px`,
+  );
+}
+function resetPointer(event: PointerEvent) {
+  const surface = event.currentTarget as HTMLElement;
+  surface.style.setProperty("--look-x", "0px");
+  surface.style.setProperty("--look-y", "0px");
+}
 const error = ref("");
 const methodDialog = ref<HTMLDialogElement | null>(null);
 const heading = ref<HTMLElement | null>(null);
@@ -148,10 +167,46 @@ onMounted(initialize);
 </script>
 
 <template>
-  <div class="page-shell">
+  <div
+    class="page-shell"
+    @pointermove="followPointer"
+    @pointerleave="resetPointer"
+  >
     <header class="topbar">
       <a class="wordmark" href="/" aria-label="Mon Double, accueil"
-        ><span class="brand-symbol" aria-hidden="true">m<span>m</span></span
+        ><svg class="brand-mark" viewBox="0 0 52 48" aria-hidden="true">
+          <rect
+            x="3"
+            y="12"
+            width="27"
+            height="32"
+            rx="13"
+            fill="#2e63cf"
+            transform="rotate(-8 3 12)"
+          />
+          <rect
+            x="22"
+            y="4"
+            width="26"
+            height="34"
+            rx="13"
+            fill="#f5d774"
+            transform="rotate(7 22 4)"
+          />
+          <path
+            d="M10 24v3m10-4v3m-10 5q6 6 12 0"
+            fill="none"
+            stroke="white"
+            stroke-width="2.3"
+            stroke-linecap="round"
+          />
+          <path
+            d="M29 17v3m10-2v3m-11 5q6 6 12 0"
+            fill="none"
+            stroke="#253755"
+            stroke-width="2.3"
+            stroke-linecap="round"
+          /></svg
         >mon double<span class="brand-period">.</span></a
       >
       <div class="header-actions">
@@ -172,19 +227,16 @@ onMounted(initialize);
 
     <main class="main-layout">
       <section class="intro" aria-labelledby="intro-title">
-        <p class="eyebrow">
-          <span class="tiny-spark" aria-hidden="true">✳</span> Un petit portrait
-          statistique
-        </p>
+        <p class="eyebrow">Un petit portrait statistique</p>
         <h1 id="intro-title">
           Unique.<br />Mais à quel
-          <span class="purple-word">point<span class="word-dot">?</span></span>
+          <span class="accent-word">point<span class="word-dot">?</span></span>
         </h1>
         <p class="intro-copy">
           Des points communs, des petites différences.<br />Et si on regardait
           où vous vous situez ?
         </p>
-        <DoubleIllustration />
+        <DoubleIllustration :signal="portraitSignal" />
         <div class="intro-bottom">
           <span class="mini-stack" aria-hidden="true"
             ><i></i><i></i><i></i

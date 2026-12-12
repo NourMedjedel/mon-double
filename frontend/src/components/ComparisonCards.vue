@@ -164,7 +164,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
       aria-labelledby="region-card-title"
     >
       <div class="insight-topline">
-        <span class="insight-tag green-tag">L’écho régional</span
+        <span class="insight-tag region-tag">L’écho régional</span
         ><span class="edition-tag">RP2023</span>
       </div>
       <h2 id="region-card-title">{{ regional.headline }}</h2>
@@ -237,10 +237,18 @@ async function moveTab(event: KeyboardEvent, index: number) {
 .insight-card {
   min-width: 0;
   border: 1px solid var(--line);
-  background: #fff;
-  border-radius: 28px;
+  background: var(--surface);
+  border-radius: 30px;
   padding: 30px 32px;
-  box-shadow: 0 12px 40px #28223b04;
+  box-shadow: none;
+}
+.age-insight {
+  background: #fff9e8;
+  border-color: #eee2bd;
+}
+.region-insight {
+  background: #edf5ff;
+  border-color: #d3e4f8;
 }
 .insight-topline {
   display: flex;
@@ -250,16 +258,16 @@ async function moveTab(event: KeyboardEvent, index: number) {
   margin-bottom: 22px;
 }
 .insight-tag {
-  background: #eee8fc;
-  color: var(--purple);
+  background: #e4edff;
+  color: var(--accent);
   padding: 7px 12px;
-  border-radius: 30px;
+  border-radius: 20px;
   font-size: 0.875rem;
   font-weight: 600;
 }
-.green-tag {
-  background: #eff5df;
-  color: #46542c;
+.region-tag {
+  background: var(--coral-soft);
+  color: #925031;
 }
 .edition-tag {
   font-size: 0.875rem;
@@ -267,6 +275,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
 }
 .insight-card h2 {
   font-family: var(--heading);
+  font-weight: 600;
   font-size: 2rem;
   letter-spacing: -0.045em;
   line-height: 1.13;
@@ -280,28 +289,28 @@ async function moveTab(event: KeyboardEvent, index: number) {
 .feature-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   margin: 0 0 24px;
 }
 .feature-tabs button {
   font: inherit;
   font-size: 0.875rem;
-  border: 1px solid #e8e4ed;
+  border: 1px solid #d7e1f1;
   padding: 10px 11px;
   min-height: 42px;
-  border-radius: 12px;
+  border-radius: 18px;
   color: var(--muted);
-  background: #fff;
+  background: #ffffffa6;
   cursor: pointer;
 }
 .feature-tabs button[aria-selected="true"] {
-  background: #f0eafa;
-  border-color: #c8b3f4;
-  color: var(--purple);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .feature-tabs button:focus-visible,
 .age-panel:focus-visible {
-  outline: 3px solid #bea5ef;
+  outline: 3px solid #386ed5;
   outline-offset: 3px;
 }
 .age-panel {
@@ -325,13 +334,13 @@ async function moveTab(event: KeyboardEvent, index: number) {
 .bar-row strong {
   font-family: var(--heading);
   font-size: 1.45rem;
-  color: var(--purple);
+  color: var(--accent);
   white-space: nowrap;
 }
 .bar-track {
   height: 9px;
   border-radius: 10px;
-  background: #f0edf5;
+  background: #e6ecf7;
   overflow: hidden;
   margin: 9px 0 20px;
 }
@@ -340,17 +349,17 @@ async function moveTab(event: KeyboardEvent, index: number) {
   height: 100%;
   min-width: 0;
   border-radius: 10px;
-  background: var(--purple);
+  background: var(--accent);
   transition: width 0.4s ease;
 }
 .comparator-row {
   color: var(--muted);
 }
 .comparator-row strong {
-  color: #6f6a79;
+  color: #6a7c9b;
 }
 .comparator-track span {
-  background: #b8b2c3;
+  background: #dca482;
 }
 .delta-line {
   display: flex;
@@ -363,13 +372,13 @@ async function moveTab(event: KeyboardEvent, index: number) {
 }
 .delta-badge {
   padding: 7px 10px;
-  background: #f0eafa;
-  border-radius: 9px;
-  color: var(--purple);
+  background: #fff0b8;
+  border-radius: 12px;
+  color: var(--accent);
   font-weight: 600;
 }
 .insight-method {
-  border-top: 1px solid #ece9ef;
+  border-top: 1px solid #dce4f1;
   padding-top: 18px;
   margin-top: 24px;
   color: var(--muted);
@@ -378,7 +387,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
 }
 .insight-method summary {
   cursor: pointer;
-  color: #25222e;
+  color: #253755;
 }
 .insight-method p {
   margin: 12px 0 0;
@@ -402,7 +411,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1.1;
-  color: var(--purple);
+  color: var(--accent);
   margin: 0;
 }
 .region-destination svg {
@@ -410,18 +419,18 @@ async function moveTab(event: KeyboardEvent, index: number) {
   flex: none;
   transform: rotate(12deg);
   fill: none;
-  stroke: #bca5eb;
+  stroke: #8caadd;
   stroke-width: 1.2;
 }
 .region-destination svg path:nth-of-type(1) {
-  fill: #e7f2ba;
-  stroke: #b7c88c;
+  fill: #fff0b8;
+  stroke: #dca482;
 }
 .region-destination svg path:nth-of-type(2) {
-  fill: #eee5fc;
+  fill: #ffe2ce;
 }
 .region-destination svg path:last-child {
-  stroke: #766094;
+  stroke: #45648b;
   stroke-width: 1.7;
   stroke-linecap: round;
 }
@@ -437,9 +446,9 @@ async function moveTab(event: KeyboardEvent, index: number) {
   margin: 24px 0 0;
 }
 .region-metrics > div {
-  background: #f3eefc;
+  background: #fff;
   padding: 18px 16px;
-  border-radius: 17px;
+  border-radius: 20px;
   min-width: 0;
 }
 .region-metrics span {
@@ -455,14 +464,14 @@ async function moveTab(event: KeyboardEvent, index: number) {
   font-size: 2.5rem;
   letter-spacing: -0.04em;
   font-weight: 600;
-  color: var(--purple);
+  color: var(--accent);
   line-height: 1.2;
 }
 .region-metrics .national-tile {
-  background: #f5f4f7;
+  background: #edf2fb;
 }
 .national-tile strong {
-  color: #716a7e;
+  color: #6a7c9b;
 }
 .region-metrics .bounded-value {
   font-size: 1.5rem;
@@ -475,9 +484,9 @@ async function moveTab(event: KeyboardEvent, index: number) {
   margin: 22px 0 0;
 }
 .insight-unavailable {
-  background: #f8f6fb;
-  border: 1px dashed #ded8e8;
-  border-radius: 17px;
+  background: #f3f6fc;
+  border: 1px dashed #d7e1f1;
+  border-radius: 18px;
   padding: 22px;
   color: var(--muted);
   font-size: 1rem;
@@ -511,7 +520,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
   }
   .insight-card {
     padding: 24px 22px;
-    border-radius: 22px;
+    border-radius: 24px;
   }
   .age-panel {
     min-height: 0;
