@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { getPortrait, loadDataset, loadQuestionnaire } from "./api";
 import { choose, emptyAnswers, exampleAnswers, visibleQuestions } from "./flow";
 import type {
@@ -23,6 +23,14 @@ const answers = ref<Answers>(emptyAnswers());
 const step = ref(0);
 const result = ref<Portrait | null>(null);
 const busy = ref(false);
+const advancing = ref(false);
+let advanceTimer: ReturnType<typeof setTimeout> | undefined;
+function cancelAdvance() {
+  clearTimeout(advanceTimer);
+  advanceTimer = undefined;
+  advancing.value = false;
+}
+onBeforeUnmount(cancelAdvance);
 const portraitSignal = computed(() =>
   Object.values(answers.value).filter(Boolean).join("|"),
 );
@@ -111,11 +119,22 @@ async function initialize() {
       "Le questionnaire ne répond pas pour le moment. Réessayez dans un instant.";
   }
 }
-function select(value: string) {
-  if (current.value)
+function storeChoice(value: string) {
+  if (current.value && !busy.value && !advancing.value)
     answers.value = choose(answers.value, current.value.id, value);
 }
+function select(value: string) {
+  if (!current.value || busy.value || advancing.value) return;
+  storeChoice(value);
+  const questionId = current.value.id;
+  advancing.value = true;
+  advanceTimer = setTimeout(() => {
+    cancelAdvance();
+    if (current.value?.id === questionId) void next();
+  }, 160);
+}
 async function submit() {
+  cancelAdvance();
   if (!questionnaire.value || !answers.value.age_band) return;
   busy.value = true;
   error.value = "";
@@ -145,20 +164,24 @@ async function next() {
 }
 async function skip() {
   if (!current.value || current.value.required) return;
+  cancelAdvance();
   answers.value = choose(answers.value, current.value.id, null);
   await next();
 }
 async function back() {
+  cancelAdvance();
   step.value = Math.max(0, step.value - 1);
   error.value = "";
   await focusHeading();
 }
 async function edit() {
+  cancelAdvance();
   result.value = null;
   step.value = 0;
   await focusHeading();
 }
 async function restart() {
+  cancelAdvance();
   answers.value = emptyAnswers();
   result.value = null;
   step.value = 0;
@@ -272,7 +295,7 @@ onMounted(initialize);
       >
         <template v-if="questionnaire && current">
           <div class="progress-header">
-            <span>Votre portrait se dessine</span
+            <span>Une réponse, puis la suite.</span
             ><span class="step-count" aria-live="polite"
               >{{ step + 1 }} <span>/ {{ questions.length }}</span></span
             >
@@ -291,7 +314,7 @@ onMounted(initialize);
               :class="{ filled: index <= step }"
             ></span>
           </div>
-          <form @submit.prevent="next">
+          <form @submit.prevent>
             <div :key="current.id" class="question-content">
               <span class="question-category">{{ current.short_label }}</span>
               <h2 id="question-title" ref="heading" tabindex="-1">
@@ -319,8 +342,12 @@ onMounted(initialize);
                     :value="option.value"
                     :checked="answers[current.id] === option.value"
                     :required="current.required"
-                    :disabled="busy"
-                    @change="select(option.value)"
+                    :disabled="busy || advancing"
+                    @change="storeChoice(option.value)"
+                    @click="select(option.value)"
+                    @keydown.enter.prevent="
+                      !$event.repeat && select(option.value)
+                    "
                   />
                   <span class="option-copy"
                     ><span class="option-label">{{ option.label }}</span
@@ -339,7 +366,7 @@ onMounted(initialize);
               </fieldset>
             </div>
             <p v-if="error" class="error-message" role="alert">{{ error }}</p>
-            <div class="question-actions">
+            <div v-if="step > 0 || !current.required" class="question-actions">
               <button
                 v-if="step > 0"
                 type="button"
@@ -349,9 +376,11 @@ onMounted(initialize);
               >
                 Retour</button
               ><button
-                type="submit"
+                v-if="!current.required"
+                type="button"
                 class="primary-button"
-                :disabled="!canContinue || busy"
+                :disabled="busy || advancing"
+                @click="skip"
               >
                 <span
                   v-if="busy"
@@ -362,22 +391,13 @@ onMounted(initialize);
                   busy
                     ? "Calcul en cours…"
                     : lastStep
-                      ? "Créer mon portrait"
-                      : "Continuer"
+                      ? "Terminer sans cette réponse"
+                      : "Passer cette question"
                 }}
               </button>
             </div>
-            <div class="under-actions">
+            <div v-if="current.required" class="under-actions">
               <button
-                v-if="!current.required"
-                type="button"
-                class="text-button skip-button"
-                :disabled="busy"
-                @click="skip"
-              >
-                Passer cette question</button
-              ><button
-                v-else
                 type="button"
                 class="text-button example-button"
                 :disabled="busy"
