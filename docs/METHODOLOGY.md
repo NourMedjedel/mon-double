@@ -163,3 +163,11 @@ Profiles are not persisted, placed in URLs or sent to external services. The
 local POST API rejects unknown fields, incompatible answers and bodies over 4 KiB;
 its responses use `Cache-Control: no-store`. This local prototype has not undergone
 a production security or disclosure review and is not intended for public hosting.
+
+The separate GitHub Pages build serves only the reviewed fictional fixture and
+questionnaire. Its browser engine mirrors the synthetic weighted calculation,
+denominator rules, support guards and evidence IDs; regression tests compare
+known results with the Python engine. It makes no API requests and retains
+answers only in page memory. It does not expose a real-data query endpoint or
+bundle any real source records, aggregates or local verification files. The
+local INSEE release restrictions above remain unchanged.

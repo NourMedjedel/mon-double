@@ -16,11 +16,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const loadQuestionnaire = () =>
-  request<Questionnaire>("/v1/questionnaire");
-export const loadDataset = () => request<Dataset>("/v1/dataset");
+  import.meta.env.MODE === "pages"
+    ? import("./static-demo").then((demo) => demo.questionnaire)
+    : request<Questionnaire>("/v1/questionnaire");
+export const loadDataset = () =>
+  import.meta.env.MODE === "pages"
+    ? import("./static-demo").then((demo) => demo.dataset)
+    : request<Dataset>("/v1/dataset");
 export const getPortrait = (answers: Answers, version: string) =>
-  request<Portrait>("/v1/portrait", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload(answers, version)),
-  });
+  import.meta.env.MODE === "pages"
+    ? import("./static-demo").then((demo) =>
+        demo.createPortrait(answers, version),
+      )
+    : request<Portrait>("/v1/portrait", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload(answers, version)),
+      });

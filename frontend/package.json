@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
     "build": "vue-tsc --noEmit && vite build",
+    "build:pages": "vue-tsc --noEmit && vite build --mode pages",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit",
     "format:check": "prettier --check src vite.config.ts tsconfig.json index.html package.json"

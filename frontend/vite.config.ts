@@ -1,7 +1,8 @@
 import { defineConfig } from "vitest/config";
 import vue from "@vitejs/plugin-vue";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === "pages" ? "/mon-double/" : "/",
   plugins: [vue()],
   server: {
     proxy: {
@@ -10,4 +11,4 @@ export default defineConfig({
     },
   },
   test: { include: ["src/**/*.test.ts"] },
-});
+}));

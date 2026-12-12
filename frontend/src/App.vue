@@ -15,6 +15,7 @@ import { metricPresentation } from "./presentation";
 import DoubleIllustration from "./components/DoubleIllustration.vue";
 import ComparisonCards from "./components/ComparisonCards.vue";
 
+const homeUrl = import.meta.env.BASE_URL;
 const questionnaire = ref<Questionnaire | null>(null);
 const dataset = ref<Dataset | null>(null);
 const answers = ref<Answers>(emptyAnswers());
@@ -173,7 +174,7 @@ onMounted(initialize);
     @pointerleave="resetPointer"
   >
     <header class="topbar">
-      <a class="wordmark" href="/" aria-label="Mon Double, accueil"
+      <a class="wordmark" :href="homeUrl" aria-label="Mon Double, accueil"
         ><svg class="brand-mark" viewBox="0 0 52 48" aria-hidden="true">
           <rect
             x="3"
