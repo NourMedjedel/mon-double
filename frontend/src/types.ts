@@ -27,7 +27,8 @@ export interface Questionnaire {
 }
 export interface Card {
   id: "profile_frequency";
-  status: "ready" | "suppressed";
+  status: "ready" | "suppressed" | "incomplete";
+  message?: string;
   headline: string;
   metric?: Metric;
   denominator_label: string;
@@ -94,4 +95,14 @@ export interface Portrait {
   scope: string;
   cards: (Card | AgeComparison | RegionalMirror)[];
   warnings: string[];
+  regional_map?: RegionalMap;
+  age_map?: RegionalMap;
+  age_distribution?: { label: string; selected: boolean; metric: Metric }[];
+}
+
+export interface RegionalMap {
+  mode: "full_profile" | "age_only";
+  denominator_label: string;
+  criteria_used: { id: string; value: string; label: string }[];
+  regions: { code: string; label: string; metric?: Metric }[];
 }

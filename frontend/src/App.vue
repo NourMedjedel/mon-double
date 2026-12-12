@@ -14,6 +14,7 @@ import type {
 import { metricPresentation } from "./presentation";
 import DoubleIllustration from "./components/DoubleIllustration.vue";
 import ComparisonCards from "./components/ComparisonCards.vue";
+import FranceMap from "./components/FranceMap.vue";
 
 const homeUrl = import.meta.env.BASE_URL;
 const questionnaire = ref<Questionnaire | null>(null);
@@ -75,6 +76,7 @@ const metric = computed(() =>
 const isReal = computed(
   () => (result.value?.data_kind ?? dataset.value?.data_kind) === "insee",
 );
+const isPublic = computed(() => dataset.value?.public_release_allowed === true);
 const referenceYear = computed(
   () => result.value?.reference_year ?? dataset.value?.reference_year,
 );
@@ -421,7 +423,7 @@ onMounted(initialize);
         <div class="fiction-notice">
           {{
             isReal
-              ? `Aperçu local · RP${referenceYear} · France hors Mayotte`
+              ? `${isPublic ? "INSEE" : "Aperçu local"} · RP${referenceYear} · France hors Mayotte`
               : "Données fictives · aucune estimation de la population française"
           }}
         </div>
@@ -461,9 +463,11 @@ onMounted(initialize);
           <span class="no-number" aria-hidden="true">?</span>
           <p>
             {{
-              isReal
-                ? "Pas assez de données pour afficher un pourcentage fiable. Cela ne signifie pas que ce profil n’existe pas."
-                : "Pas assez de soutien dans cet échantillon fictif pour afficher un pourcentage. Cela ne dit rien de votre rareté réelle."
+              card.message
+                ? card.message
+                : isReal
+                  ? "Pas assez de données pour afficher un pourcentage fiable. Cela ne signifie pas que ce profil n’existe pas."
+                  : "Pas assez de soutien dans cet échantillon fictif pour afficher un pourcentage. Cela ne dit rien de votre rareté réelle."
             }}
           </p>
         </div>
@@ -481,7 +485,10 @@ onMounted(initialize);
           }}</span>
         </div>
         <p v-if="error" class="error-message" role="alert">{{ error }}</p>
-        <div v-if="card.status === 'suppressed'" class="broaden">
+        <div
+          v-if="card.status === 'suppressed' || card.status === 'incomplete'"
+          class="broaden"
+        >
           <p>Pour élargir, on peut retirer toutes les réponses sauf l’âge.</p>
           <button class="primary-button" :disabled="busy" @click="ageOnly">
             {{ busy ? "Calcul en cours…" : "Comparer sur l’âge uniquement" }}
@@ -528,10 +535,17 @@ onMounted(initialize);
       </section>
     </main>
 
+    <FranceMap
+      v-if="result?.regional_map && result?.age_map"
+      :full="result.regional_map"
+      :age="result.age_map"
+    />
+
     <ComparisonCards
       v-if="result"
       :age="ageComparison"
       :regional="regionalMirror"
+      :distribution="result.age_distribution"
     />
 
     <footer class="footer">
@@ -583,12 +597,23 @@ onMounted(initialize);
       <p v-if="isReal">
         Vos réponses sont comparées au recensement de {{ referenceYear }}, pas à
         la population actuelle. Le calcul conserve les poids statistiques et
-        utilise uniquement un petit agrégat local. Les profils insuffisamment
-        soutenus restent masqués. Les taux sous 0,1 % sont affichés « moins de
-        0,1 % ». Les situations contradictoires dans les données sont exclues
-        des comparaisons.
+        utilise
+        {{
+          isPublic
+            ? "des cartes statistiques pré-calculées"
+            : "un petit agrégat local"
+        }}. Les profils insuffisamment soutenus restent masqués. Les taux sous
+        0,1 % sont affichés « moins de 0,1 % ». Les situations contradictoires
+        dans les données sont exclues des comparaisons.
       </p>
-      <p v-else>
+      <p v-if="isPublic">
+        La version publique propose les profils complets, l’âge seul et chaque
+        caractéristique séparément. Elle ne calcule pas librement tous les
+        croisements de réponses partielles. Aucun critère n’est retiré sans
+        votre choix explicite. La carte place des repères de régions, pas des
+        personnes.
+      </p>
+      <p v-if="!isReal">
         Les pourcentages viennent d’un jeu d’essai synthétique. Ils servent à
         montrer le fonctionnement du calcul et ne décrivent pas la France.
       </p>

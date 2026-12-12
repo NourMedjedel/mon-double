@@ -17,15 +17,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 export const loadQuestionnaire = () =>
   import.meta.env.MODE === "pages"
-    ? import("./static-demo").then((demo) => demo.questionnaire)
+    ? import("./public-data").then((demo) => demo.questionnaire)
     : request<Questionnaire>("/v1/questionnaire");
 export const loadDataset = () =>
   import.meta.env.MODE === "pages"
-    ? import("./static-demo").then((demo) => demo.dataset)
+    ? import("./public-data").then((demo) => demo.dataset)
     : request<Dataset>("/v1/dataset");
 export const getPortrait = (answers: Answers, version: string) =>
   import.meta.env.MODE === "pages"
-    ? import("./static-demo").then((demo) =>
+    ? import("./public-data").then((demo) =>
         demo.createPortrait(answers, version),
       )
     : request<Portrait>("/v1/portrait", {

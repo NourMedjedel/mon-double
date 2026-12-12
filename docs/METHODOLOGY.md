@@ -41,7 +41,9 @@ mapping and calculation versions. Unsupported cards must omit the metric. Any
 fallback must explicitly name dropped filters. No exact twin count, personality
 inference, causal claim or zero-population claim follows from this sample.
 
-Public real-data results remain disabled pending review of the full disclosure policy.
+The unrestricted cube/query API remains local-only. A separate, restricted public
+card catalogue is reviewed in [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md); its permissions
+do not apply to the private cubes or to arbitrary partial-profile queries.
 See [source verification](SOURCE_REVIEW.md) for the offline checks and measurements.
 No AI provider receives questionnaire data and no LLM is used in the foundation.
 
@@ -164,10 +166,8 @@ local POST API rejects unknown fields, incompatible answers and bodies over 4 Ki
 its responses use `Cache-Control: no-store`. This local prototype has not undergone
 a production security or disclosure review and is not intended for public hosting.
 
-The separate GitHub Pages build serves only the reviewed fictional fixture and
-questionnaire. Its browser engine mirrors the synthetic weighted calculation,
-denominator rules, support guards and evidence IDs; regression tests compare
-known results with the Python engine. It makes no API requests and retains
-answers only in page memory. It does not expose a real-data query endpoint or
-bundle any real source records, aggregates or local verification files. The
-local INSEE release restrictions above remain unchanged.
+The GitHub Pages build now uses the separate finite INSEE card catalogue described
+in [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md). It makes no API requests and retains
+answers only in page memory. The fictional engine remains available for the default
+local API and regression tests. No real source records, private cubes or local
+verification files enter the public bundle. Local API restrictions remain unchanged.

@@ -3,7 +3,11 @@ import { computed, nextTick, ref, watch } from "vue";
 import type { AgeComparison, Metric, RegionalMirror } from "../types";
 import { metricPresentation } from "../presentation";
 
-const props = defineProps<{ age?: AgeComparison; regional?: RegionalMirror }>();
+const props = defineProps<{
+  age?: AgeComparison;
+  regional?: RegionalMirror;
+  distribution?: { label: string; selected: boolean; metric: Metric }[];
+}>();
 const active = ref(0);
 watch(
   () => props.age?.features,
@@ -51,7 +55,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
 
 <template>
   <section
-    v-if="age || regional"
+    v-if="age || regional || distribution?.length"
     class="insights-grid"
     aria-label="Explorer les comparaisons"
   >
@@ -159,6 +163,58 @@ async function moveTab(event: KeyboardEvent, index: number) {
     </article>
 
     <article
+      v-if="distribution?.length"
+      class="insight-card distribution-insight"
+      aria-labelledby="distribution-title"
+    >
+      <div class="insight-topline">
+        <span class="insight-tag">Vue d’ensemble</span
+        ><span class="edition-tag">RP2023</span>
+      </div>
+      <h2 id="distribution-title">Les générations, en un coup d’œil.</h2>
+      <p class="insight-intro">
+        La répartition des adultes par tranche d’âge. Votre génération est mise
+        en lumière.
+      </p>
+      <div
+        class="distribution-chart"
+        role="img"
+        :aria-label="
+          distribution
+            .map(
+              (item) =>
+                `${item.label} : ${rate(item.metric)}${item.selected ? ', votre tranche d’âge' : ''}`,
+            )
+            .join('; ')
+        "
+      >
+        <div
+          v-for="item in distribution"
+          :key="item.label"
+          :class="['distribution-row', { 'my-age': item.selected }]"
+          aria-hidden="true"
+        >
+          <div>
+            <span>{{ item.label }} <i v-if="item.selected">vous</i></span
+            ><strong>{{ rate(item.metric) }}</strong>
+          </div>
+          <b
+            ><span
+              :style="{ width: `${(item.metric.value / 30) * 100}%` }"
+            ></span
+          ></b>
+        </div>
+      </div>
+      <div class="distribution-axis" aria-hidden="true">
+        <span>0 %</span><span>30 %</span>
+      </div>
+      <p class="population-note">
+        Adultes de tous âges en logement ordinaire · France hors Mayotte ·
+        Source : INSEE, RP2023. Pas de restriction aux personnes en emploi.
+      </p>
+    </article>
+
+    <article
       v-if="regional"
       class="insight-card region-insight"
       aria-labelledby="region-card-title"
@@ -249,6 +305,63 @@ async function moveTab(event: KeyboardEvent, index: number) {
 .region-insight {
   background: #edf5ff;
   border-color: #d3e4f8;
+}
+.distribution-insight {
+  background: #f0f5ff;
+  border-color: #d3e1f8;
+}
+.distribution-chart {
+  margin-top: 26px;
+}
+.distribution-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.distribution-row {
+  margin: 0 0 18px;
+}
+.distribution-row > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  align-items: center;
+}
+.distribution-row strong {
+  color: #647d9f;
+  font-size: 1.05rem;
+}
+.distribution-row > b {
+  display: block;
+  height: 9px;
+  border-radius: 10px;
+  background: #e2eafa;
+  overflow: hidden;
+  margin-top: 9px;
+}
+.distribution-row > b > span {
+  display: block;
+  height: 100%;
+  background: #a4bae4;
+  border-radius: 10px;
+}
+.distribution-row.my-age strong {
+  color: var(--accent);
+}
+.distribution-row.my-age > b > span {
+  background: var(--accent);
+}
+.distribution-row i {
+  font-style: normal;
+  font-size: 0.875rem;
+  background: var(--sun);
+  border-radius: 12px;
+  padding: 3px 8px;
+  color: var(--ink);
+  margin-left: 5px;
 }
 .insight-topline {
   display: flex;

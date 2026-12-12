@@ -6,13 +6,14 @@ A French statistical portrait exploring a simple question: **how common is a
 profile like yours?** The intended experience compares broad characteristics
 such as age, household, education and activity using weighted census data.
 
-[**Try the demo**](https://NourMedjedel.github.io/mon-double/) — fictional data,
-calculated entirely in your browser. No account or API key needed.
+[**Try Mon Double**](https://NourMedjedel.github.io/mon-double/) — real **INSEE 2023**
+estimates, regional map and age comparisons. No account or API key needed.
 
-**Interactive prototype:** six questions, optional answers and one weighted
-result card. The default demo uses **fictional data**. A verified **INSEE 2023**
-preview adds age-group and regional comparisons after preparing the source data.
-Unsupported results stay hidden; broader comparisons require your explicit choice.
+Answer six questions to explore a complete profile, compare individual characteristics
+with your age group, and place a personal region marker on the map. The public site
+reads a finite catalogue of rounded statistics; it does not identify or locate people.
+Partial profiles are not silently broadened. Unsupported results stay hidden;
+the age-only view is a separate, explicit choice.
 
 ## Local setup
 
@@ -35,7 +36,7 @@ MON_DOUBLE_LOCAL_RELEASE=verified uv run --project backend --locked uvicorn mon_
 ```
 
 This mode accepts only loopback clients, local hosts and local browser origins.
-It is a local preview; public real-data release remains disabled.
+It is a local preview; this unrestricted API is not enabled for public use.
 
 Checks, from the repository root:
 
@@ -52,19 +53,19 @@ npm run build
 ## Data and privacy
 
 Source: [INSEE RP2023 INDREG](https://www.insee.fr/fr/statistiques/9004831).
-Only synthetic example rows are included in Git. Real aggregates remain local;
-unsupported metrics are omitted. The project is independent of INSEE.
-Answers remain in page memory, are sent only to the local API for calculation,
-and are neither stored nor sent to an AI provider. On GitHub Pages, the synthetic
-calculation runs in the browser: answers are not sent to an API.
+Raw source data and private cubes remain local. The public bundle contains only
+reviewed, rounded cards, with stricter support checks and complementary suppression.
+The project is independent of INSEE. Answers and the optional region marker stay
+in page memory on Pages; nothing is sent to an API or AI provider. The default
+local API remains a fictional fixture; its opt-in verified INSEE mode remains local.
 
 ## GitHub Pages
 
-Pushes to `main` test, build and deploy the synthetic demo through GitHub Actions.
+Pushes to `main` test, build and deploy the public site through GitHub Actions.
 The build uses `cd frontend && npm ci && npm run build:pages` and publishes only
 `frontend/dist` under `/mon-double/`. To preview that build locally, run
 `npm exec vite -- preview --mode pages --host 127.0.0.1 --port 4174`, then open
 `http://127.0.0.1:4174/mon-double/`.
-Only the existing fictional fixture is bundled; real INSEE aggregates stay local.
+The finite INSEE catalogue is bundled; the private cubes are not.
 
-[Methodology](docs/METHODOLOGY.md) · [Source verification](docs/SOURCE_REVIEW.md)
+[Public catalogue and map](docs/PUBLIC_RELEASE.md) · [Methodology](docs/METHODOLOGY.md) · [Source verification](docs/SOURCE_REVIEW.md)
