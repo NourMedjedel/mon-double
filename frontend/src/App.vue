@@ -2,9 +2,18 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 import { getPortrait, loadDataset, loadQuestionnaire } from "./api";
 import { choose, emptyAnswers, exampleAnswers, visibleQuestions } from "./flow";
-import type { Answers, Dataset, Portrait, Questionnaire } from "./types";
+import type {
+  Answers,
+  Dataset,
+  Portrait,
+  Questionnaire,
+  Card,
+  AgeComparison,
+  RegionalMirror,
+} from "./types";
 import { metricPresentation } from "./presentation";
 import DoubleIllustration from "./components/DoubleIllustration.vue";
+import ComparisonCards from "./components/ComparisonCards.vue";
 
 const questionnaire = ref<Questionnaire | null>(null);
 const dataset = ref<Dataset | null>(null);
@@ -21,7 +30,19 @@ const questions = computed(() =>
     : [],
 );
 const current = computed(() => questions.value[step.value]);
-const card = computed(() => result.value?.cards[0]);
+const card = computed(() =>
+  result.value?.cards.find((c): c is Card => c.id === "profile_frequency"),
+);
+const ageComparison = computed(() =>
+  result.value?.cards.find(
+    (c): c is AgeComparison => c.id === "age_comparison",
+  ),
+);
+const regionalMirror = computed(() =>
+  result.value?.cards.find(
+    (c): c is RegionalMirror => c.id === "regional_mirror",
+  ),
+);
 const lastStep = computed(() => step.value === questions.value.length - 1);
 const canContinue = computed(
   () =>
@@ -445,6 +466,12 @@ onMounted(initialize);
         </p>
       </section>
     </main>
+
+    <ComparisonCards
+      v-if="result"
+      :age="ageComparison"
+      :regional="regionalMirror"
+    />
 
     <footer class="footer">
       <p>Un peu de recul sur ce qui nous ressemble.</p>

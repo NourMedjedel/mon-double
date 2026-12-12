@@ -8,7 +8,7 @@ such as age, household, education and activity using weighted census data.
 
 **Interactive prototype:** six questions, optional answers and one weighted
 result card. The default demo uses **fictional data**. A verified **INSEE 2023**
-preview is available locally after preparing the source data.
+preview adds age-group and regional comparisons after preparing the source data.
 Unsupported results stay hidden; broader comparisons require your explicit choice.
 
 ## Local setup

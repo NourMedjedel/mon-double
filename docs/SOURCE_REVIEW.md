@@ -190,6 +190,31 @@ cube without scanning the raw national file. Verification reports stay in ignore
 The [local real-data review](METHODOLOGY.md#local-real-data-card-review) documents
 the opt-in preview and its release checks.
 
+## Regional cube and comparison cards
+
+After the national verification, prepare the optional regional release:
+
+```bash
+uv run --project backend --locked python -m mon_double.regional_statistics --verify-source
+```
+
+The private regional Parquet contains **92,433 aggregate cells** and occupies
+**1,488,904 bytes** in the local build checked on 12 December 2026. Its rollup
+reproduces all 8,799 national cells: counts agree exactly and both weight moments
+agree within relative tolerance 1e-10 / absolute tolerance 1e-8. Direct source
+checks also pass for fixed profiles in Île-de-France (11), Pays de la Loire (52)
+and Guadeloupe (01), covering the employed-only commute denominator as well.
+These checks are numerical transformation checks, not independent validation of
+every regional joint profile. The official MEN7 checks above remain national.
+
+Region codes/labels and actual coverage use the reviewed metadata contract;
+no city or postcode is introduced. The cube, its manifest and verification report
+remain ignored local files. The loader binds this release to its exact national
+parent and loads only these small artifacts and reports. Rebuilding the national
+release requires rebuilding/verifying its regional child before restarting.
+The [comparison review](METHODOLOGY.md#age-and-regional-comparison-review) defines
+the conditional age populations, regional support/coverage and tie policy.
+
 ## Feasibility boundary
 
 The source supports joint-profile and age-cohort aggregation with the versioned
@@ -203,8 +228,9 @@ Before a public real-data card is enabled, review the complete allowed query fam
 suppression/differencing behavior and the display of supported rates below 0.05%:
 rounding those to `0.0%` would misleadingly suggest zero. Statistical support
 thresholds are not a disclosure guarantee. The local card now uses explicit bounds
-for positive rates below 0.1%; public disclosure review remains pending. Regional
-cards and sharing are outside this first national-card preview.
+for positive rates below 0.1%; public disclosure review remains pending. Age and
+regional cards are available only in the local preview. Sharing remains outside
+this comparison change.
 
 INSEE's [general reuse terms](https://www.insee.fr/fr/information/2008466) identify
 Licence Ouverte 2.0 unless stated otherwise, with source/date attribution and

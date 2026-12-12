@@ -66,7 +66,7 @@ input, and building it does not change the API's default configuration.
 
 Policy `rp2023-local-guards-v1` uses the existing national six-question family:
 age is required; household, activity, diploma, housing and commute are optional.
-It permits no region, free text, arbitrary SQL or extra source dimensions.
+It permits no user-supplied regional filter, free text, arbitrary SQL or extra source dimensions.
 The matching cell and its disjoint complement each need raw n >= 100, Kish
 effective n >= 100 and weight sum >= 500; the denominator needs raw n >= 1,000.
 These are local engineering support checks, not official INSEE disclosure rules.
@@ -99,6 +99,45 @@ outside localhost/loopback. Start Uvicorn with `--no-proxy-headers`; do not plac
 this preview behind a proxy or treat these controls as production authentication.
 The cube connection is closed at application shutdown. Default synthetic mode
 continues to work from a fresh clone without source downloads.
+
+## Age and regional comparison review
+
+Policy `rp2023-comparisons-local-v1` adds two local-only output families with the
+same support guards and scope exclusion. The six-question input is unchanged.
+
+The age card compares each selected non-age characteristic separately. Its first
+rate is conditional on the selected age band; its reference includes all ages,
+including that band. Other selected answers are not cumulatively filtered.
+If commute is selected, both populations are restricted to employed adults for
+every characteristic. Otherwise both include all eligible adults. A feature
+requires supported matching and complementary cells in both populations; if
+either fails, both rates and the difference are omitted. Differences in percentage
+points are calculated from the displayed rounded rates and omitted for bounds.
+These are descriptive differences, not statistical significance or causal claims.
+
+The regional card compares the full joint profile, including age, using each
+region's own eligible population as denominator. It uses no raw-count ranking.
+At least three regions must pass all support guards. The highest supported rate
+is shown only if its gap from the next is at least 0.2 percentage points in both
+unrounded and displayed values, and neither leading rate is a bound. This is a
+display-separation rule, not survey-design uncertainty. Otherwise no region or
+rate is returned. The card explicitly names how many supported regions were
+compared out of the 17; it does not claim a winner among excluded regions.
+Age alone is insufficient to create either comparison card.
+
+The private regional cube retains only the 17 verified REGION codes plus the same
+coarse six dimensions and weight moments. Every national cell must be reproduced
+by rolling up the regional cube, including inapplicable NULL commute categories.
+Three fixed regional comparisons (01, 11, 52) must also match direct source scans.
+Startup requires the regional verification report, checksum and matching parent
+national release before enabling this card. If no regional release is prepared,
+the card is explicitly unavailable; a present but invalid release stops startup.
+The regional result carries its own release ID and evidence hash.
+
+Both cubes load once. Neither is sent to the browser. Combining these additional
+queries does not resolve differencing risk; the loopback/origin restrictions and
+disabled public-release flag still apply. Public hosting is not authorized by
+this local comparison review.
 
 ## Interactive synthetic demo
 

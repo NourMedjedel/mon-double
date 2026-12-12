@@ -8,11 +8,13 @@ from pathlib import Path
 import yaml
 
 from mon_double import normalization, real_statistics
+from mon_double.comparisons import POLICY_VERSION, age_card, regional_card
 from mon_double.contracts import PortraitResponse, Profile
 from mon_double.portrait import build_card
 from mon_double.profiling import ELIGIBILITY_POLICY_VERSION, private_destination, sha256_file
 from mon_double.real_statistics import NationalCube
 from mon_double.reference_tables import BANDS
+from mon_double.regional_statistics import open_verified_regional
 
 
 def verified_manifest(root: Path) -> Path:
@@ -82,13 +84,21 @@ class LocalRelease:
             )
         self.manifest = manifest
         self.cube = NationalCube(artifact)
+        self.region_labels = yaml.safe_load(contract.read_text())["fields"]["REGION"]["codes"]
+        try:
+            self.regions = open_verified_regional(root, manifest)
+        except Exception:
+            self.cube.close()
+            raise
 
     def metadata(self) -> dict:
         return {
             "release_id": self.manifest["release_id"],
             "data_kind": "insee",
             "reference_year": 2023,
-            "methodology_version": "rp2023-local-guards-v1",
+            "methodology_version": POLICY_VERSION,
+            "features": {"age_comparison": True, "regional_mirror": self.regions is not None},
+            "regional_release_id": self.regions.release_id if self.regions else None,
             "source_url": self.manifest["source_url"],
             "attribution": self.manifest["attribution"],
             "description": (
@@ -105,7 +115,7 @@ class LocalRelease:
             release_id=self.manifest["release_id"],
             data_kind="insee",
             reference_year=2023,
-            methodology_version="rp2023-local-guards-v1",
+            methodology_version=POLICY_VERSION,
             source_url=self.manifest["source_url"],
             attribution=self.manifest["attribution"],
             scope="Adultes en logement ordinaire, France hors Mayotte, exclusion MOCO approuvée.",
@@ -117,7 +127,15 @@ class LocalRelease:
                     comparison.eligible,
                     self.manifest["release_id"],
                     real=True,
-                )
+                ),
+                age_card(profile, self.cube, self.manifest["release_id"]),
+                regional_card(
+                    profile,
+                    comparison,
+                    self.regions.compare(profile) if self.regions else None,
+                    self.region_labels,
+                    self.regions.release_id if self.regions else self.manifest["release_id"],
+                ),
             ],
             warnings=[
                 "Aperçu local. Estimation du RP2023, pas de la population actuelle. "
@@ -127,3 +145,5 @@ class LocalRelease:
 
     def close(self):
         self.cube.close()
+        if self.regions:
+            self.regions.close()

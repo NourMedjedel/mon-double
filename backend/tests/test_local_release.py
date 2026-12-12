@@ -16,6 +16,7 @@ from mon_double.local_release import LocalRelease, verified_manifest
 from mon_double.profiling import sha256_file
 from mon_double.real_statistics import NationalCube, build_national_cube, verify_and_measure
 from mon_double.reference_tables import BANDS, TABLE_TITLE, compare_men7, read_men7
+from mon_double.regional_statistics import build_regional_cube, verify_regions
 
 
 @pytest.fixture(scope="module")
@@ -104,6 +105,13 @@ def test_real_local_metadata_and_weighted_card_are_distinct_from_synthetic(local
     assert response.status_code == 200
     result = response.json()
     assert result["reference_year"] == 2023
+    assert [card["id"] for card in result["cards"]] == [
+        "profile_frequency",
+        "age_comparison",
+        "regional_mirror",
+    ]
+    assert result["cards"][1]["status"] == "not_applicable"
+    assert result["cards"][2]["status"] == "not_applicable"
     assert result["cards"][0]["metric"]["value"] == 91.4
     assert result["cards"][0]["metric"]["operator"] == "eq"
     assert result["source_url"].startswith("https://www.insee.fr/")
@@ -203,5 +211,29 @@ def test_serving_does_not_need_raw_data_or_intermediate_cube(reviewed_root, tmp_
         from mon_double.contracts import Profile
 
         assert release.portrait(Profile(age_band="30_39")).cards[0].metric.value == 91.4
+    finally:
+        release.close()
+
+
+def test_three_card_release_loads_without_source_and_binds_regional_version(
+    reviewed_root, tmp_path
+):
+    from mon_double.contracts import Profile
+
+    original, _manifest = reviewed_root
+    root = tmp_path / "complete-local-release"
+    shutil.copytree(original, root)
+    regional = build_regional_cube(root)
+    report = verify_regions(root, regional)
+    (root / "data/reports/rp2023-regional-verification.json").write_text(json.dumps(report))
+    shutil.rmtree(root / "data/raw")
+    (root / "data/staging/rp2023-candidate.parquet").unlink()
+    release = LocalRelease(verified_manifest(root), root)
+    try:
+        result = release.portrait(Profile(age_band="30_39", education="higher"))
+        assert len(result.cards) == 3
+        assert result.cards[2].release_id == regional["release_id"]
+        assert release.metadata()["features"]["regional_mirror"] is True
+        assert release.metadata()["public_release_allowed"] is False
     finally:
         release.close()

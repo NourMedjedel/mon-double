@@ -66,17 +66,33 @@ class NationalCube:
     def compare(self, profile: Profile) -> Comparison:
         values = profile.model_dump(mode="json")
         selected = [(key, values[key]) for key in DIMENSIONS if values[key] is not None]
+        return self._compare(selected, employed=profile.commute is not None)
+
+    def characteristic(self, profile: Profile, field: str, *, within_age: bool) -> Comparison:
+        if field not in DIMENSIONS[1:]:
+            raise ValueError("Unknown comparison characteristic.")
+        values = profile.model_dump(mode="json")
+        if values[field] is None:
+            raise ValueError("A skipped characteristic cannot be compared.")
+        return self._compare(
+            [(field, values[field])],
+            employed=profile.commute is not None,
+            age=values["age_band"] if within_age else None,
+        )
+
+    def _compare(self, selected: list, *, employed: bool, age: str | None = None) -> Comparison:
         match = " AND ".join(f"{key} = ?" for key, _ in selected)
-        # Commuting is applicable only to employed adults, even if activity was skipped.
-        eligible = "commute IS NOT NULL" if profile.commute is not None else "TRUE"
+        eligible = "commute IS NOT NULL" if employed else "TRUE"
+        parameters = [value for _, value in selected]
+        if age is not None:
+            eligible += " AND age_band = ?"
+            parameters.append(age)
         sql = (
             f"SELECT {summary_sql('matches')}, {summary_sql('NOT matches')}, {summary_sql('TRUE')} "
             f"FROM (SELECT *, ({match}) AS matches FROM national WHERE {eligible})"
         )
         with self._lock:
-            return comparison_from_row(
-                self._connection.execute(sql, [v for _, v in selected]).fetchone()
-            )
+            return comparison_from_row(self._connection.execute(sql, parameters).fetchone())
 
     def close(self):
         with self._lock:

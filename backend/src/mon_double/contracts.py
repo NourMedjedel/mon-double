@@ -3,7 +3,7 @@
 import json
 from enum import Enum
 from importlib.resources import files
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -71,15 +71,55 @@ class PortraitCard(BaseModel):
     caveat: str
 
 
+class AgeFeature(BaseModel):
+    criterion: Criterion
+    category_label: str
+    status: Literal["ready", "suppressed"]
+    cohort_metric: Metric | None = None
+    comparator_metric: Metric | None = None
+    delta_points: float | None = Field(default=None, ge=-100, le=100)
+
+
+class AgeCard(BaseModel):
+    id: Literal["age_comparison"] = "age_comparison"
+    status: Literal["ready", "suppressed", "not_applicable"]
+    headline: str = "Dans votre tranche d’âge."
+    age_label: str
+    population_label: str
+    denominator_label: str
+    comparator_label: str
+    features: list[AgeFeature]
+    evidence_id: str
+    caveat: str = "Un critère à la fois, sans cumuler les autres réponses."
+
+
+class RegionalCard(BaseModel):
+    id: Literal["regional_mirror"] = "regional_mirror"
+    release_id: str
+    status: Literal["ready", "suppressed", "not_applicable"]
+    headline: str
+    message: str
+    region_code: str | None = None
+    region_label: str | None = None
+    metric: Metric | None = None
+    national_metric: Metric | None = None
+    compared_regions: int = 0
+    denominator_label: str
+    evidence_id: str
+
+
+ResultCard = Annotated[PortraitCard | AgeCard | RegionalCard, Field(discriminator="id")]
+
+
 class PortraitResponse(BaseModel):
     release_id: str
-    methodology_version: Literal["synthetic-guards-v1", "rp2023-local-guards-v1"] = (
-        "synthetic-guards-v1"
-    )
+    methodology_version: Literal[
+        "synthetic-guards-v1", "rp2023-local-guards-v1", "rp2023-comparisons-local-v1"
+    ] = "synthetic-guards-v1"
     data_kind: Literal["synthetic", "insee"] = "synthetic"
     reference_year: Literal[2023] | None = None
     source_url: Literal["https://www.insee.fr/fr/statistiques/9004831"] | None = None
     attribution: str | None = None
     scope: str
-    cards: list[PortraitCard] = Field(min_length=1, max_length=1)
+    cards: list[ResultCard] = Field(min_length=1, max_length=3)
     warnings: list[str]

@@ -26,6 +26,7 @@ export interface Questionnaire {
   questions: Question[];
 }
 export interface Card {
+  id: "profile_frequency";
   status: "ready" | "suppressed";
   headline: string;
   metric?: Metric;
@@ -33,6 +34,40 @@ export interface Card {
   criteria_used: { id: string; value: string; label: string }[];
   evidence_id: string;
   caveat: string;
+}
+export interface AgeFeature {
+  criterion: { id: string; value: string; label: string };
+  category_label: string;
+  status: "ready" | "suppressed";
+  cohort_metric?: Metric;
+  comparator_metric?: Metric;
+  delta_points?: number;
+}
+export interface AgeComparison {
+  id: "age_comparison";
+  status: "ready" | "suppressed" | "not_applicable";
+  headline: string;
+  age_label: string;
+  population_label: string;
+  denominator_label: string;
+  comparator_label: string;
+  features: AgeFeature[];
+  evidence_id: string;
+  caveat: string;
+}
+export interface RegionalMirror {
+  id: "regional_mirror";
+  release_id: string;
+  status: "ready" | "suppressed" | "not_applicable";
+  headline: string;
+  message: string;
+  region_code?: string;
+  region_label?: string;
+  metric?: Metric;
+  national_metric?: Metric;
+  compared_regions: number;
+  denominator_label: string;
+  evidence_id: string;
 }
 export interface Metric {
   value: number;
@@ -57,6 +92,6 @@ export interface Portrait {
   source_url?: string;
   attribution?: string;
   scope: string;
-  cards: [Card];
+  cards: (Card | AgeComparison | RegionalMirror)[];
   warnings: string[];
 }
