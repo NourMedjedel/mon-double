@@ -1186,3 +1186,11 @@ h1 {
 .option-grid:not(.age-options) > .option:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
+:root,
+body {
+  background-color: #fbf6e9;
+}
+.main-layout.story-layout {
+  display: block;
+  padding: clamp(12px, 3vw, 32px) 0;
+}

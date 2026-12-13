@@ -21,3 +21,6 @@ data/reports/
 *.parquet
 *.csv
 !data/fixtures/*.csv
+
+frontend/test-results/
+frontend/playwright-report/

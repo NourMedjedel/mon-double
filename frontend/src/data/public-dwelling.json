@@ -1,0 +1,11 @@
+{
+  "policy": "rp2023-national-dwelling-v1",
+  "source_year": 2023,
+  "source_sha256": "0b254410209f383841b84a0bc1a8d45f3dd4906521127342c54bd6527779615e",
+  "national_release": "rp2023-national-8e395c03ab5b",
+  "rates": {
+    "house": [60.9, "eq"],
+    "flat": [38.3, "eq"],
+    "other": [0.7, "eq"]
+  }
+}

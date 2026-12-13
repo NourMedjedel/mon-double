@@ -69,3 +69,36 @@ Map contours: IGN Admin Express 2018, converted/simplified by
 The bundled schematic paths retain the 17 matching region codes, exclude Mayotte,
 and reposition the four overseas regions in labelled insets at different scales.
 This is a regional illustration, not a navigation or precise-location map.
+
+## Optional dwelling chapter · rp2023-national-dwelling-v1
+
+One exhaustive national partition covers adults aged 18+ in ordinary households,
+France excluding Mayotte, using the existing adult-household eligibility predicate,
+including the MOCO conflict exclusion. Each individual contributes their IPONDI
+weight. Official TYPL codes 1 and 2 identify houses and apartments respectively.
+Codes 3–6 form one other-ordinary-dwelling category. The six codes exactly cover
+the eligible observations in this vintage.
+
+The exporter verifies the raw file checksum, national release, and agreement of
+the denominator's row count, weight sum and squared-weight sum with the national
+cube. A separate conditional-sum scan reproduced the three displayed values.
+For an independent plausibility check, one-person households of all ages yield
+house/apartment/other shares of 38.75/59.46/1.80 percent in INDREG. The analogous
+shares in the published PRINC3 one-person column are 39.02/59.19/1.78 percent.
+This checks category interpretation on a comparable subset. PRINC3 counts
+dwellings and uses the main exploitation. It cannot certify the full adult
+person-weighted rates. [INSEE PRINC3](https://www.insee.fr/fr/statistiques/9001799?geo=FE-1&sommaire=9001809)
+
+Both each category and its complement must pass the established 500 raw record,
+500 effective record and 5,000 weighted person minima. If any category fails,
+withhold the entire partition to prevent recovery by subtraction from 100%.
+Only rounded public rates enter the browser. The prior catalogue exposes tenure,
+but has no TYPL parent, child or intersection at any age, region, tenure or profile.
+The only shared parent is the full adult population. Selecting a dwelling in the
+interface highlights the same national marginal for everyone. Adding any
+conditional rate or publishing a replacement vintage requires a new joint review.
+
+From the repository root, reproduce with
+`python -m mon_double.dwelling --output frontend/src/data/public-dwelling.json`
+using the locked backend environment and verified private inputs. Format the asset
+with the frontend's pinned Prettier after generation.

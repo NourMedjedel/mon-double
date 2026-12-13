@@ -14,6 +14,7 @@ import type {
 import { metricPresentation } from "./presentation";
 import DoubleIllustration from "./components/DoubleIllustration.vue";
 import ComparisonCards from "./components/ComparisonCards.vue";
+import ResultStory from "./components/ResultStory.vue";
 import FranceMap from "./components/FranceMap.vue";
 
 const homeUrl = import.meta.env.BASE_URL;
@@ -22,6 +23,11 @@ const dataset = ref<Dataset | null>(null);
 const answers = ref<Answers>(emptyAnswers());
 const step = ref(0);
 const result = ref<Portrait | null>(null);
+const analysis = ref(false);
+async function openAnalysis() {
+  analysis.value = true;
+  await focusHeading();
+}
 const busy = ref(false);
 const advancing = ref(false);
 let advanceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -139,6 +145,7 @@ async function submit() {
   busy.value = true;
   error.value = "";
   try {
+    analysis.value = false;
     result.value = await getPortrait(
       answers.value,
       questionnaire.value.version,
@@ -259,8 +266,15 @@ onMounted(initialize);
       </div>
     </header>
 
-    <main class="main-layout">
-      <section class="intro" aria-labelledby="intro-title">
+    <main
+      class="main-layout"
+      :class="{ 'story-layout': result && isPublic && !analysis }"
+    >
+      <section
+        v-if="!result || !isPublic || analysis"
+        class="intro"
+        aria-labelledby="intro-title"
+      >
         <p class="eyebrow">Un petit portrait statistique</p>
         <h1 id="intro-title">
           Unique.<br />Mais à quel
@@ -424,8 +438,19 @@ onMounted(initialize);
         </div>
       </section>
 
+      <ResultStory
+        v-if="result && card && isPublic"
+        v-show="!analysis"
+        :key="card.evidence_id"
+        :active="!analysis"
+        :portrait="result"
+        :card="card"
+        :age="ageComparison"
+        @summary="openAnalysis"
+        @edit="edit"
+      />
       <section
-        v-else-if="card"
+        v-if="result && card && (!isPublic || analysis)"
         class="result-card"
         :aria-busy="busy"
         :aria-label="
@@ -434,6 +459,9 @@ onMounted(initialize);
             : 'Votre portrait synthétique'
         "
       >
+        <button v-if="isPublic" class="text-button" @click="analysis = false">
+          ← Retour au récit
+        </button>
         <div class="result-topline">
           <span class="result-tag">Votre portrait</span
           ><button class="text-button" :disabled="busy" @click="restart">
@@ -556,13 +584,13 @@ onMounted(initialize);
     </main>
 
     <FranceMap
-      v-if="result?.regional_map && result?.age_map"
+      v-if="(!isPublic || analysis) && result?.regional_map && result?.age_map"
       :full="result.regional_map"
       :age="result.age_map"
     />
 
     <ComparisonCards
-      v-if="result"
+      v-if="result && (!isPublic || analysis)"
       :age="ageComparison"
       :regional="regionalMirror"
       :distribution="result.age_distribution"
